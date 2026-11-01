@@ -103,19 +103,6 @@ export default async function WorkDetailPage({
   return (
     <main className="min-h-screen bg-white">
       <div className="mx-auto max-w-7xl  px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        {/* <header className="mb-10 max-w-4xl sm:mb-14">
-          <h1 className="text-4xl font-medium tracking-tight text-neutral-950 sm:text-4xl lg:text-5xl">
-            {work.title}
-          </h1>
-
-          {work.mediums.length > 0 && (
-            <div className="mt-4 text-bold text-neutral-950">
-              <span>{work.mediums.join(', ')}</span>
-            </div>
-          )}
-        </header> */}
-
-
         {work.imageUrl && (
           <div className="mb-12 flex w-full items-center justify-center sm:mb-16">
             <img

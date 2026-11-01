@@ -1,5 +1,6 @@
-import HomeSlideshow from "@/components/home/HomeSlideShow";
+import HomeSlideshow from '@/components/home/HomeSlideShow';
 
+export const dynamic = 'force-dynamic';
 
 const API_URL =
   process.env.API_URL ??
@@ -14,43 +15,30 @@ type HomeMedia = {
   createdAt: string;
 };
 
-async function getHomeImages() {
+async function getHomeImages(): Promise<HomeMedia[]> {
   try {
-    const response = await fetch(
-      `${API_URL}/home-media`,
-      {
-        next: {
-          revalidate: 60,
-        },
-      },
-    );
+    const response = await fetch(`${API_URL}/home-media`, {
+      cache: 'no-store',
+    });
 
     if (!response.ok) {
+      console.error('Home media API returned:', response.status);
       return [];
     }
 
-    return (
-      (await response.json()) as HomeMedia[]
-    );
+    return (await response.json()) as HomeMedia[];
   } catch (error) {
-    console.error(
-      'Failed to load home images:',
-      error,
-    );
-
+    console.error('Failed to load home images:', error);
     return [];
   }
 }
 
 export default async function HomePage() {
-  const images =
-    await getHomeImages();
+  const images = await getHomeImages();
 
   return (
     <main className="w-full">
-      <HomeSlideshow
-        images={images}
-      />
+      <HomeSlideshow images={images} />
     </main>
   );
 }
