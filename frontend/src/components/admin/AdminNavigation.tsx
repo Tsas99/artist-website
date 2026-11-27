@@ -19,6 +19,10 @@ const navigation = [
         href: '/admin/exhibitions',
     },
     {
+        label: 'COLLABORATIONS',
+        href: '/admin/projects',
+    },
+    {
         label: 'NEWS',
         href: '/admin/news',
     },

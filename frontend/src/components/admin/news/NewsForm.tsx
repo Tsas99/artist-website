@@ -7,6 +7,7 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { adminFetch } from '@/lib/admin-fetch';
+import { directUpload } from '@/lib/direct-upload';
 
 function createSlug(value: string) {
     return value
@@ -33,71 +34,43 @@ export default function NewsForm() {
     const [error, setError] =
         useState('');
 
+
     async function handlePosterUpload(
         file: File,
     ) {
+        if (uploading || saving) {
+            return;
+        }
+
+        const allowedImages = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+        ];
+
+        if (!allowedImages.includes(file.type)) {
+            setError(
+                'Please select a JPG, PNG or WebP image.',
+            );
+            return;
+        }
+
         setUploading(true);
         setError('');
 
         try {
-            const formData =
-                new FormData();
-
-            formData.append(
-                'file',
-                file,
-            );
-
-            const response =
-                await adminFetch(
-                    '/api/admin/upload/media',
-                    {
-                        method: 'POST',
-                        body: formData,
-                    },
-                );
-
-            if (!response.ok) {
-                throw new Error(
-                    'Poster upload failed.',
-                );
-            }
-
-            const uploaded =
-                await response.json();
-
-            if (
-                uploaded.type !== 'image'
-            ) {
-                await adminFetch(
-                    '/api/admin/upload/media',
-                    {
-                        method: 'DELETE',
-                        headers: {
-                            'Content-Type':
-                                'application/json',
-                        },
-                        body: JSON.stringify({
-                            publicId:
-                                uploaded.publicId,
-                            type: uploaded.type,
-                        }),
-                    },
-                );
-
-                throw new Error(
-                    'Poster must be an image.',
-                );
-            }
+            const uploaded = await directUpload(file);
 
             setPosterUrl(uploaded.url);
-            setPosterPublicId(
-                uploaded.publicId,
-            );
+            setPosterPublicId(uploaded.publicId);
+
         } catch (error) {
             console.error(error);
+
             setError(
-                'Unable to upload poster.',
+                error instanceof Error
+                    ? error.message
+                    : 'Unable to upload poster.',
             );
         } finally {
             setUploading(false);
@@ -108,6 +81,9 @@ export default function NewsForm() {
         event: FormEvent<HTMLFormElement>,
     ) {
         event.preventDefault();
+        if (saving || uploading) {
+            return;
+        }
 
         const form =
             event.currentTarget;
@@ -254,7 +230,7 @@ export default function NewsForm() {
                     <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
-                        disabled={uploading}
+                        disabled={uploading || saving}
                         className="hidden"
                         onChange={(event) => {
                             const file =

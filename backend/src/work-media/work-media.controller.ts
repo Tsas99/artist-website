@@ -32,6 +32,21 @@ export class WorkMediaController {
     private readonly workMediaService: WorkMediaService,
   ) {}
 
+
+  @Post('confirm')
+  confirmUpload(
+    @Body('workId', ParseIntPipe) workId: number,
+    @Body('publicId') publicId: string,
+    @Body('type') type: 'image' | 'video',
+  ) {
+    return this.workMediaService.confirmAndCreate(
+      workId,
+      publicId,
+      type,
+    );
+
+  }
+
   @Post('upload')
 @UseInterceptors(
   FileInterceptor('file', {

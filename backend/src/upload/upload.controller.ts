@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Delete,
+  ParseIntPipe,
   Post,
   UploadedFile,
   UseGuards,
@@ -41,6 +42,34 @@ export class UploadController {
 
     return this.uploadService.uploadMedia(file);
   }
+
+
+
+@Post('signature')
+@UseGuards(JwtAuthGuard)
+createSignature(
+  @Body('workId') workId: number | null | undefined,
+  @Body('type') type: 'image' | 'video',
+) {
+  return this.uploadService.createSignedUpload(
+    workId ?? null,
+    type,
+  );
+}
+
+
+@Post('confirm')
+@UseGuards(JwtAuthGuard)
+confirmUpload(
+  @Body('publicId') publicId: string,
+  @Body('type') type: 'image' | 'video',
+) {
+  return this.uploadService.confirmUploadedMedia(
+    publicId,
+    type,
+  );
+}
+
 
   @Delete('media')
   @UseGuards(JwtAuthGuard)

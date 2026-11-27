@@ -387,6 +387,7 @@ export const ModelName = {
   Artist: 'Artist',
   Work: 'Work',
   WorkMedia: 'WorkMedia',
+  MediaUploadIntent: 'MediaUploadIntent',
   WorkLink: 'WorkLink',
   Admin: 'Admin',
   About: 'About',
@@ -396,7 +397,10 @@ export const ModelName = {
   HomeMedia: 'HomeMedia',
   News: 'News',
   Exhibition: 'Exhibition',
-  ExhibitionMedia: 'ExhibitionMedia'
+  ExhibitionMedia: 'ExhibitionMedia',
+  Project: 'Project',
+  ProjectMedia: 'ProjectMedia',
+  ProjectLink: 'ProjectLink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -412,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "artist" | "work" | "workMedia" | "workLink" | "admin" | "about" | "cVEntry" | "press" | "pressMedia" | "homeMedia" | "news" | "exhibition" | "exhibitionMedia"
+    modelProps: "artist" | "work" | "workMedia" | "mediaUploadIntent" | "workLink" | "admin" | "about" | "cVEntry" | "press" | "pressMedia" | "homeMedia" | "news" | "exhibition" | "exhibitionMedia" | "project" | "projectMedia" | "projectLink"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -635,6 +639,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.WorkMediaCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.WorkMediaCountAggregateOutputType> | number
+        }
+      }
+    }
+    MediaUploadIntent: {
+      payload: Prisma.$MediaUploadIntentPayload<ExtArgs>
+      fields: Prisma.MediaUploadIntentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MediaUploadIntentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MediaUploadIntentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload>
+        }
+        findFirst: {
+          args: Prisma.MediaUploadIntentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MediaUploadIntentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload>
+        }
+        findMany: {
+          args: Prisma.MediaUploadIntentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload>[]
+        }
+        create: {
+          args: Prisma.MediaUploadIntentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload>
+        }
+        createMany: {
+          args: Prisma.MediaUploadIntentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MediaUploadIntentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload>[]
+        }
+        delete: {
+          args: Prisma.MediaUploadIntentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload>
+        }
+        update: {
+          args: Prisma.MediaUploadIntentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload>
+        }
+        deleteMany: {
+          args: Prisma.MediaUploadIntentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MediaUploadIntentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MediaUploadIntentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload>[]
+        }
+        upsert: {
+          args: Prisma.MediaUploadIntentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaUploadIntentPayload>
+        }
+        aggregate: {
+          args: Prisma.MediaUploadIntentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMediaUploadIntent>
+        }
+        groupBy: {
+          args: Prisma.MediaUploadIntentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MediaUploadIntentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MediaUploadIntentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MediaUploadIntentCountAggregateOutputType> | number
         }
       }
     }
@@ -1378,6 +1456,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Project: {
+      payload: Prisma.$ProjectPayload<ExtArgs>
+      fields: Prisma.ProjectFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProjectFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProjectFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload>
+        }
+        findFirst: {
+          args: Prisma.ProjectFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProjectFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload>
+        }
+        findMany: {
+          args: Prisma.ProjectFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload>[]
+        }
+        create: {
+          args: Prisma.ProjectCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload>
+        }
+        createMany: {
+          args: Prisma.ProjectCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProjectCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload>[]
+        }
+        delete: {
+          args: Prisma.ProjectDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload>
+        }
+        update: {
+          args: Prisma.ProjectUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProjectDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProjectUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProjectUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProjectUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectPayload>
+        }
+        aggregate: {
+          args: Prisma.ProjectAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProject>
+        }
+        groupBy: {
+          args: Prisma.ProjectGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProjectCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProjectMedia: {
+      payload: Prisma.$ProjectMediaPayload<ExtArgs>
+      fields: Prisma.ProjectMediaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProjectMediaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProjectMediaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload>
+        }
+        findFirst: {
+          args: Prisma.ProjectMediaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProjectMediaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload>
+        }
+        findMany: {
+          args: Prisma.ProjectMediaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload>[]
+        }
+        create: {
+          args: Prisma.ProjectMediaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload>
+        }
+        createMany: {
+          args: Prisma.ProjectMediaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProjectMediaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload>[]
+        }
+        delete: {
+          args: Prisma.ProjectMediaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload>
+        }
+        update: {
+          args: Prisma.ProjectMediaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProjectMediaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProjectMediaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProjectMediaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProjectMediaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMediaPayload>
+        }
+        aggregate: {
+          args: Prisma.ProjectMediaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectMedia>
+        }
+        groupBy: {
+          args: Prisma.ProjectMediaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectMediaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProjectMediaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectMediaCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProjectLink: {
+      payload: Prisma.$ProjectLinkPayload<ExtArgs>
+      fields: Prisma.ProjectLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProjectLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProjectLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.ProjectLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProjectLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload>
+        }
+        findMany: {
+          args: Prisma.ProjectLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload>[]
+        }
+        create: {
+          args: Prisma.ProjectLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload>
+        }
+        createMany: {
+          args: Prisma.ProjectLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProjectLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.ProjectLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload>
+        }
+        update: {
+          args: Prisma.ProjectLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProjectLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProjectLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProjectLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProjectLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.ProjectLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectLink>
+        }
+        groupBy: {
+          args: Prisma.ProjectLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProjectLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectLinkCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1464,6 +1764,19 @@ export const WorkMediaScalarFieldEnum = {
 } as const
 
 export type WorkMediaScalarFieldEnum = (typeof WorkMediaScalarFieldEnum)[keyof typeof WorkMediaScalarFieldEnum]
+
+
+export const MediaUploadIntentScalarFieldEnum = {
+  id: 'id',
+  workId: 'workId',
+  publicId: 'publicId',
+  type: 'type',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MediaUploadIntentScalarFieldEnum = (typeof MediaUploadIntentScalarFieldEnum)[keyof typeof MediaUploadIntentScalarFieldEnum]
 
 
 export const WorkLinkScalarFieldEnum = {
@@ -1613,6 +1926,53 @@ export const ExhibitionMediaScalarFieldEnum = {
 } as const
 
 export type ExhibitionMediaScalarFieldEnum = (typeof ExhibitionMediaScalarFieldEnum)[keyof typeof ExhibitionMediaScalarFieldEnum]
+
+
+export const ProjectScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  slug: 'slug',
+  description: 'description',
+  category: 'category',
+  year: 'year',
+  location: 'location',
+  organizer: 'organizer',
+  collaborators: 'collaborators',
+  role: 'role',
+  funders: 'funders',
+  coverUrl: 'coverUrl',
+  coverPublicId: 'coverPublicId',
+  isPublished: 'isPublished',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const ProjectMediaScalarFieldEnum = {
+  id: 'id',
+  url: 'url',
+  publicId: 'publicId',
+  type: 'type',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  projectId: 'projectId'
+} as const
+
+export type ProjectMediaScalarFieldEnum = (typeof ProjectMediaScalarFieldEnum)[keyof typeof ProjectMediaScalarFieldEnum]
+
+
+export const ProjectLinkScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  url: 'url',
+  sortOrder: 'sortOrder',
+  projectId: 'projectId'
+} as const
+
+export type ProjectLinkScalarFieldEnum = (typeof ProjectLinkScalarFieldEnum)[keyof typeof ProjectLinkScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1820,6 +2180,7 @@ export type GlobalOmitConfig = {
   artist?: Prisma.ArtistOmit
   work?: Prisma.WorkOmit
   workMedia?: Prisma.WorkMediaOmit
+  mediaUploadIntent?: Prisma.MediaUploadIntentOmit
   workLink?: Prisma.WorkLinkOmit
   admin?: Prisma.AdminOmit
   about?: Prisma.AboutOmit
@@ -1830,6 +2191,9 @@ export type GlobalOmitConfig = {
   news?: Prisma.NewsOmit
   exhibition?: Prisma.ExhibitionOmit
   exhibitionMedia?: Prisma.ExhibitionMediaOmit
+  project?: Prisma.ProjectOmit
+  projectMedia?: Prisma.ProjectMediaOmit
+  projectLink?: Prisma.ProjectLinkOmit
 }
 
 /* Types for Logging */

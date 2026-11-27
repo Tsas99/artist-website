@@ -2,18 +2,13 @@
 
 import { ChangeEvent, useEffect, useState } from 'react';
 import { adminFetch } from '@/lib/admin-fetch';
+import { directUpload } from '@/lib/direct-upload';
 
 type About = {
     id: number;
     artistStatement: string;
     profileImageUrl: string | null;
     profileImagePublicId: string | null;
-};
-
-type UploadedMedia = {
-    url: string;
-    publicId: string;
-    type: 'image' | 'video';
 };
 
 export default function AdminAboutPage() {
@@ -92,17 +87,24 @@ export default function AdminAboutPage() {
         loadAbout();
     }, []);
 
+
     async function handleImageChange(
         event: ChangeEvent<HTMLInputElement>,
     ) {
         const file = event.target.files?.[0];
 
-        if (!file) {
+        if (!file || uploading || saving) {
             return;
         }
 
-        if (!file.type.startsWith('image/')) {
-            setError('Please select an image file.');
+        const allowedImages = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+        ];
+
+        if (!allowedImages.includes(file.type)) {
+            setError('Please select a JPG, PNG or WebP image.');
             event.target.value = '';
             return;
         }
@@ -111,55 +113,11 @@ export default function AdminAboutPage() {
         setError('');
         setMessage('');
 
-
-
         try {
-            const formData = new FormData();
-            formData.append('file', file);
-
-            const uploadResponse = await adminFetch(
-                '/api/admin/upload/media',
-                {
-                    method: 'POST',
-                    body: formData,
-                },
-            );
-
-            if (!uploadResponse.ok) {
-                throw new Error(
-                    'Failed to upload profile image.',
-                );
-            }
-
-            const uploaded: UploadedMedia =
-                await uploadResponse.json();
-
-            if (uploaded.type !== 'image') {
-                await adminFetch(
-                    '/api/admin/upload/media',
-                    {
-                        method: 'DELETE',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            publicId: uploaded.publicId,
-                            type: uploaded.type,
-                        }),
-                    },
-                );
-
-                throw new Error(
-                    'Profile media must be an image.',
-                );
-            }
+            const uploaded = await directUpload(file);
 
             setProfileImageUrl(uploaded.url);
-            setProfileImagePublicId(
-                uploaded.publicId,
-            );
-
-
+            setProfileImagePublicId(uploaded.publicId);
 
             setMessage(
                 'Profile image uploaded. Save changes to update About.',

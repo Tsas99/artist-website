@@ -55,6 +55,11 @@ export type Work = Prisma.WorkModel
  */
 export type WorkMedia = Prisma.WorkMediaModel
 /**
+ * Model MediaUploadIntent
+ * 
+ */
+export type MediaUploadIntent = Prisma.MediaUploadIntentModel
+/**
  * Model WorkLink
  * 
  */
@@ -104,3 +109,18 @@ export type Exhibition = Prisma.ExhibitionModel
  * 
  */
 export type ExhibitionMedia = Prisma.ExhibitionMediaModel
+/**
+ * Model Project
+ * 
+ */
+export type Project = Prisma.ProjectModel
+/**
+ * Model ProjectMedia
+ * 
+ */
+export type ProjectMedia = Prisma.ProjectMediaModel
+/**
+ * Model ProjectLink
+ * 
+ */
+export type ProjectLink = Prisma.ProjectLinkModel

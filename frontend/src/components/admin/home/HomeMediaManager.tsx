@@ -7,6 +7,7 @@ import {
 } from 'react';
 
 import { adminFetch } from '@/lib/admin-fetch';
+import { directUpload } from '@/lib/direct-upload';
 
 type HomeMedia = {
     id: number;
@@ -16,11 +17,7 @@ type HomeMedia = {
     createdAt: string;
 };
 
-type UploadedMedia = {
-    url: string;
-    publicId: string;
-    type: 'image' | 'video';
-};
+
 
 export default function HomeMediaManager() {
     const [items, setItems] =
@@ -74,21 +71,27 @@ export default function HomeMediaManager() {
         void loadItems();
     }, []);
 
+
     async function handleUpload(
         event: ChangeEvent<HTMLInputElement>,
     ) {
         const file = event.target.files?.[0];
 
-        // Allow choosing the same file again later.
         event.target.value = '';
 
-        if (!file) {
+        if (!file || isUploading) {
             return;
         }
 
-        if (!file.type.startsWith('image/')) {
+        const allowedImages = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+        ];
+
+        if (!allowedImages.includes(file.type)) {
             setError(
-                'Please choose an image file.',
+                'Please select a JPG, PNG or WebP image.',
             );
             return;
         }
@@ -96,67 +99,32 @@ export default function HomeMediaManager() {
         setIsUploading(true);
         setError('');
 
-        let uploaded:
-            | UploadedMedia
-            | undefined;
-
         try {
-            const formData = new FormData();
-
-            formData.append('file', file);
-
-            const uploadResponse =
-                await adminFetch(
-                    '/api/admin/upload/media',
-                    {
-                        method: 'POST',
-                        body: formData,
-                    },
-                );
-
-            if (!uploadResponse.ok) {
-                throw new Error(
-                    'Image upload failed.',
-                );
-            }
-
-            uploaded =
-                (await uploadResponse.json()) as UploadedMedia;
-
-            if (uploaded.type !== 'image') {
-                throw new Error(
-                    'Only images can be used on the home page.',
-                );
-            }
+            const uploaded = await directUpload(file);
 
             const nextSortOrder =
                 items.length === 0
                     ? 0
                     : Math.max(
                         ...items.map(
-                            (item) =>
-                                item.sortOrder,
+                            (item) => item.sortOrder,
                         ),
                     ) + 1;
 
-            const createResponse =
-                await adminFetch(
-                    '/api/admin/home-media',
-                    {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type':
-                                'application/json',
-                        },
-                        body: JSON.stringify({
-                            url: uploaded.url,
-                            publicId:
-                                uploaded.publicId,
-                            sortOrder:
-                                nextSortOrder,
-                        }),
+            const createResponse = await adminFetch(
+                '/api/admin/home-media',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
                     },
-                );
+                    body: JSON.stringify({
+                        url: uploaded.url,
+                        publicId: uploaded.publicId,
+                        sortOrder: nextSortOrder,
+                    }),
+                },
+            );
 
             if (!createResponse.ok) {
                 throw new Error(
@@ -168,37 +136,10 @@ export default function HomeMediaManager() {
         } catch (error) {
             console.error(error);
 
-            // Cloudinary upload succeeded but DB create failed.
-            // Remove the orphan upload.
-            if (uploaded) {
-                try {
-                    await adminFetch(
-                        '/api/admin/upload/media',
-                        {
-                            method: 'DELETE',
-                            headers: {
-                                'Content-Type':
-                                    'application/json',
-                            },
-                            body: JSON.stringify({
-                                publicId:
-                                    uploaded.publicId,
-                                type: 'image',
-                            }),
-                        },
-                    );
-                } catch (
-                cleanupError
-                ) {
-                    console.error(
-                        'Home image cleanup failed:',
-                        cleanupError,
-                    );
-                }
-            }
-
             setError(
-                'Unable to add the image.',
+                error instanceof Error
+                    ? error.message
+                    : 'Unable to add the image.',
             );
         } finally {
             setIsUploading(false);
@@ -348,7 +289,7 @@ export default function HomeMediaManager() {
 
                     <input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         className="hidden"
                         disabled={isUploading}
                         onChange={handleUpload}

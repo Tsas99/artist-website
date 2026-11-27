@@ -256,17 +256,17 @@ export type WorkMediaOrderByWithRelationInput = {
 
 export type WorkMediaWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  publicId?: string
   AND?: Prisma.WorkMediaWhereInput | Prisma.WorkMediaWhereInput[]
   OR?: Prisma.WorkMediaWhereInput[]
   NOT?: Prisma.WorkMediaWhereInput | Prisma.WorkMediaWhereInput[]
   url?: Prisma.StringFilter<"WorkMedia"> | string
-  publicId?: Prisma.StringFilter<"WorkMedia"> | string
   type?: Prisma.StringFilter<"WorkMedia"> | string
   sortOrder?: Prisma.IntFilter<"WorkMedia"> | number
   createdAt?: Prisma.DateTimeFilter<"WorkMedia"> | Date | string
   workId?: Prisma.IntFilter<"WorkMedia"> | number
   work?: Prisma.XOR<Prisma.WorkScalarRelationFilter, Prisma.WorkWhereInput>
-}, "id">
+}, "id" | "publicId">
 
 export type WorkMediaOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

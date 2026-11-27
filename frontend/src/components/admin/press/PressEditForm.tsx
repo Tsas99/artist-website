@@ -1,4 +1,6 @@
+
 'use client';
+
 import {
     type FormEvent,
     useRef,
@@ -37,7 +39,6 @@ export default function PressEditForm({
 }: PressEditFormProps) {
     const router = useRouter();
 
-
     const [form, setForm] = useState<PressFormData>({
         name: press.name,
         details: press.details ?? '',
@@ -46,66 +47,46 @@ export default function PressEditForm({
         isPublished: press.isPublished,
     });
 
-
     const [cover, setCover] =
         useState<UploadedPressImage | null>(
-            press.coverUrl &&
-                press.coverPublicId
+            press.coverUrl && press.coverPublicId
                 ? {
                     url: press.coverUrl,
-                    publicId:
-                        press.coverPublicId,
+                    publicId: press.coverPublicId,
                 }
                 : null,
         );
 
     const [existingMedia, setExistingMedia] =
-        useState<PressMedia[]>(
-            press.media ?? [],
-        );
+        useState<PressMedia[]>(press.media ?? []);
 
     const [newImages, setNewImages] =
-        useState<UploadedPressImage[]>(
-            [],
-        );
+        useState<UploadedPressImage[]>([]);
 
-    const [saving, setSaving] =
+    const [saving, setSaving] = useState(false);
+    const [cancelling, setCancelling] = useState(false);
+
+    const [coverUploading, setCoverUploading] =
         useState(false);
 
-    const [cancelling, setCancelling] =
+    const [imagesUploading, setImagesUploading] =
         useState(false);
 
-    const [removingMediaId, setRemovingMediaId] =
-        useState<number | null>(
-            null,
-        );
+    const [error, setError] = useState('');
 
-    const [error, setError] =
-        useState('');
+    const mediaUploading =
+        coverUploading || imagesUploading;
 
-    /*
-     * Assets uploaded during THIS edit session.
-     * If Cancel is pressed, these are deleted.
-     */
-    const uploadedAssetsRef =
-        useRef<
-            Map<
-                string,
-                UploadedPressImage
-            >
-        >(new Map());
+    const busy =
+        saving || cancelling || mediaUploading;
 
-    const originalCover =
-        useRef<UploadedPressImage | null>(
-            press.coverUrl &&
-                press.coverPublicId
-                ? {
-                    url: press.coverUrl,
-                    publicId:
-                        press.coverPublicId,
-                }
-                : null,
-        );
+    // Existing images selected for removal.
+    // They are removed only when Save is pressed.
+    const [removedMediaIds, setRemovedMediaIds] =
+        useState<number[]>([]);
+
+    // Prevent duplicate Save requests.
+    const savingRef = useRef(false);
 
     function updateForm<
         K extends keyof PressFormData,
@@ -122,131 +103,38 @@ export default function PressEditForm({
     function registerUploadedAsset(
         image: UploadedPressImage,
     ) {
-        uploadedAssetsRef.current.set(
-            image.publicId,
-            image,
-        );
+        // Direct Upload has already confirmed
+        // this asset with the backend.
+        // No deletion is performed here.
+        void image;
     }
 
-    async function deleteCloudinaryAsset(
-        publicId: string,
-    ) {
-        const response =
-            await adminFetch(
-                '/api/admin/upload/media',
-                {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-Type':
-                            'application/json',
-                    },
-                    body: JSON.stringify({
-                        publicId,
-                        type: 'image',
-                    }),
-                },
-            );
-
-        if (!response.ok) {
-            throw new Error(
-                'Failed to remove uploaded image.',
-            );
-        }
-    }
-
-    async function cleanupNewAssets() {
-        const assets =
-            Array.from(
-                uploadedAssetsRef.current.values(),
-            );
-
-        if (assets.length === 0) {
-            return true;
-        }
-
-        const results =
-            await Promise.allSettled(
-                assets.map((asset) =>
-                    deleteCloudinaryAsset(
-                        asset.publicId,
-                    ),
-                ),
-            );
-
-        const success =
-            results.every(
-                (result) =>
-                    result.status ===
-                    'fulfilled',
-            );
-
-        if (success) {
-            uploadedAssetsRef.current.clear();
-        }
-
-        return success;
-    }
-
-    async function handleRemoveExistingMedia(
+    function handleRemoveExistingMedia(
         media: PressMedia,
     ) {
-        if (
-            saving ||
-            cancelling ||
-            removingMediaId !== null
-        ) {
+        if (busy) {
             return;
         }
 
-        const confirmed =
-            window.confirm(
-                'Remove this image?',
-            );
+        const confirmed = window.confirm(
+            'Remove this image when you save changes?',
+        );
 
         if (!confirmed) {
             return;
         }
 
-        setRemovingMediaId(
-            media.id,
+        setRemovedMediaIds((current) =>
+            current.includes(media.id)
+                ? current
+                : [...current, media.id],
         );
 
-        setError('');
-
-        try {
-            const response =
-                await adminFetch(
-                    `/api/admin/press-media/${media.id}`,
-                    {
-                        method: 'DELETE',
-                    },
-                );
-
-            if (!response.ok) {
-                throw new Error(
-                    'Failed to remove image.',
-                );
-            }
-
-            setExistingMedia(
-                (current) =>
-                    current.filter(
-                        (item) =>
-                            item.id !==
-                            media.id,
-                    ),
-            );
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : 'Failed to remove image.',
-            );
-        } finally {
-            setRemovingMediaId(
-                null,
-            );
-        }
+        setExistingMedia((current) =>
+            current.filter(
+                (item) => item.id !== media.id,
+            ),
+        );
     }
 
     async function handleSubmit(
@@ -254,18 +142,18 @@ export default function PressEditForm({
     ) {
         event.preventDefault();
 
-        const name =
-            form.name.trim();
-
-        if (!name) {
-            setError(
-                'Name is required.',
-            );
+        if (busy || savingRef.current) {
             return;
         }
 
-        const slug =
-            createSlug(name);
+        const name = form.name.trim();
+
+        if (!name) {
+            setError('Name is required.');
+            return;
+        }
+
+        const slug = createSlug(name);
 
         if (!slug) {
             setError(
@@ -275,218 +163,145 @@ export default function PressEditForm({
         }
 
         if (!cover) {
-            setError(
-                'Cover image is required.',
-            );
+            setError('Cover image is required.');
             return;
         }
 
+        savingRef.current = true;
         setSaving(true);
         setError('');
 
         try {
-            /*
-             * 1. Update Press fields + cover.
-             *
-             * Do NOT send "media" here.
-             * Existing PressMedia is managed
-             * independently.
-             */
-            const response =
-                await adminFetch(
-                    `/api/admin/press/${press.id}`,
-                    {
-                        method: 'PATCH',
-                        headers: {
-                            'Content-Type':
-                                'application/json',
-                        },
-                        body: JSON.stringify({
-                            name,
-                            slug,
-
-                            details:
-                                form.details.trim() ||
-                                undefined,
-
-
-
-                            linkTitle: form.linkTitle.trim(),
-                            link: form.link.trim(),
-
-
-                            coverUrl:
-                                cover.url,
-
-                            coverPublicId:
-                                cover.publicId,
-
-                            isPublished:
-                                form.isPublished,
-                        }),
+            // 1. Save Press fields and cover.
+            // Existing media is managed separately.
+            const response = await adminFetch(
+                `/api/admin/press/${press.id}`,
+                {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type':
+                            'application/json',
                     },
-                );
+                    body: JSON.stringify({
+                        name,
+                        slug,
+                        details: form.details.trim(),
+                        linkTitle: form.linkTitle.trim(),
+                        link: form.link.trim(),
+                        coverUrl: cover.url,
+                        coverPublicId: cover.publicId,
+                        isPublished: form.isPublished,
+                    }),
+                },
+            );
 
             if (!response.ok) {
                 let message =
                     'Failed to update press entry.';
 
                 try {
-                    const data =
-                        await response.json();
+                    const data = await response.json();
 
                     if (
-                        typeof data?.message ===
-                        'string'
+                        typeof data?.message === 'string'
                     ) {
-                        message =
-                            data.message;
+                        message = data.message;
+                    } else if (
+                        Array.isArray(data?.message)
+                    ) {
+                        message = data.message.join(', ');
                     }
                 } catch {
-                    // Keep default message.
+                    // Keep the default message.
                 }
 
-                throw new Error(
-                    message,
-                );
+                throw new Error(message);
             }
 
-            /*
-             * 2. Attach newly uploaded
-             * content images to PressMedia.
-             */
+            // 2. Attach newly uploaded images.
             for (
                 let index = 0;
-                index <
-                newImages.length;
+                index < newImages.length;
                 index++
             ) {
-                const image =
-                    newImages[index];
+                const image = newImages[index];
 
-                const mediaResponse =
-                    await adminFetch(
-                        '/api/admin/press-media',
-                        {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type':
-                                    'application/json',
-                            },
-                            body: JSON.stringify({
-                                url: image.url,
-                                publicId:
-                                    image.publicId,
-                                pressId:
-                                    press.id,
-                                sortOrder:
-                                    existingMedia.length +
-                                    index,
-                            }),
+                const mediaResponse = await adminFetch(
+                    '/api/admin/press-media',
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type':
+                                'application/json',
                         },
-                    );
+                        body: JSON.stringify({
+                            url: image.url,
+                            publicId: image.publicId,
+                            pressId: press.id,
+                            sortOrder:
+                                (press.media?.length ?? 0) +
+                                index,
+                        }),
+                    },
+                );
 
                 if (!mediaResponse.ok) {
                     throw new Error(
-                        'Press was updated, but one or more images could not be attached.',
+                        'Press fields were updated, but some new images could not be saved. Please check the entry before retrying.',
                     );
                 }
+            }
 
-                /*
-                 * This asset is now saved
-                 * in PressMedia and must NOT
-                 * be deleted by cleanup.
-                 */
-                uploadedAssetsRef.current.delete(
-                    image.publicId,
+            // 3. Remove existing media selected
+            // for deletion only after saving
+            // the Press fields and new images.
+            for (const mediaId of removedMediaIds) {
+                const deleteResponse = await adminFetch(
+                    `/api/admin/press-media/${mediaId}`,
+                    {
+                        method: 'DELETE',
+                    },
                 );
-            }
 
-            /*
-             * 3. Cover is now saved.
-             * Remove it from orphan tracking.
-             */
-            uploadedAssetsRef.current.delete(
-                cover.publicId,
-            );
-
-            /*
-             * 4. If the cover changed,
-             * delete OLD cover only AFTER
-             * the DB update succeeded.
-             */
-
-            const oldCover =
-                originalCover.current;
-
-            if (
-                oldCover &&
-                oldCover.publicId !==
-                cover.publicId
-            ) {
-                try {
-                    await deleteCloudinaryAsset(
-                        oldCover.publicId,
-                    );
-                } catch (cleanupError) {
-                    console.error(
-                        'Failed to delete old press cover:',
-                        cleanupError,
+                if (!deleteResponse.ok) {
+                    throw new Error(
+                        'Press was updated, but some existing images could not be removed.',
                     );
                 }
             }
-            uploadedAssetsRef.current.clear();
 
-            router.push(
-                '/admin/press',
-            );
-
+            // Old cover is deliberately NOT deleted
+            // from Cloudinary here.
+            router.push('/admin/press');
             router.refresh();
         } catch (err) {
+            console.error(
+                'Failed to update Press:',
+                err,
+            );
+
             setError(
                 err instanceof Error
                     ? err.message
                     : 'Something went wrong.',
             );
         } finally {
+            savingRef.current = false;
             setSaving(false);
         }
     }
 
-    async function handleCancel() {
-        if (
-            saving ||
-            cancelling
-        ) {
+    function handleCancel() {
+        if (busy) {
             return;
         }
 
         setCancelling(true);
-        setError('');
 
-        try {
-            const success =
-                await cleanupNewAssets();
-
-            if (!success) {
-                setError(
-                    'Some newly uploaded images could not be removed. Please try Cancel again.',
-                );
-                return;
-            }
-
-            router.push(
-                '/admin/press',
-            );
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : 'Failed to clean up uploaded images.',
-            );
-        } finally {
-            setCancelling(false);
-        }
+        // Leave saved database records unchanged.
+        // Newly uploaded but unused assets are
+        // intentionally not deleted here.
+        router.push('/admin/press');
     }
 
     return (
@@ -514,15 +329,14 @@ export default function PressEditForm({
                             )
                         }
                         required
-                        className="w-full border border-neutral-300 px-3 py-2.5 text-sm outline-none transition focus:border-neutral-950"
+                        disabled={busy}
+                        className="w-full border border-neutral-300 px-3 py-2.5 text-sm outline-none transition focus:border-neutral-950 disabled:opacity-50"
                     />
 
                     {form.name.trim() && (
                         <p className="mt-2 text-xs text-neutral-400">
                             /press/
-                            {createSlug(
-                                form.name,
-                            ) || '...'}
+                            {createSlug(form.name) || '...'}
                         </p>
                     )}
                 </div>
@@ -548,12 +362,12 @@ export default function PressEditForm({
                             )
                         }
                         rows={4}
-                        className="w-full resize-y border border-neutral-300 px-3 py-2.5 text-sm leading-6 outline-none transition focus:border-neutral-950"
+                        disabled={busy}
+                        className="w-full resize-y border border-neutral-300 px-3 py-2.5 text-sm leading-6 outline-none transition focus:border-neutral-950 disabled:opacity-50"
                     />
                 </div>
 
                 <div className="sm:col-span-2">
-
                     <div className="sm:col-span-2">
                         <label
                             htmlFor="press-link-title"
@@ -576,7 +390,8 @@ export default function PressEditForm({
                                 )
                             }
                             placeholder="Read interview"
-                            className="w-full border border-neutral-300 px-3 py-2.5 text-sm outline-none transition focus:border-neutral-950"
+                            disabled={busy}
+                            className="w-full border border-neutral-300 px-3 py-2.5 text-sm outline-none transition focus:border-neutral-950 disabled:opacity-50"
                         />
                     </div>
 
@@ -601,7 +416,8 @@ export default function PressEditForm({
                             )
                         }
                         placeholder="https://..."
-                        className="w-full border border-neutral-300 px-3 py-2.5 text-sm outline-none transition focus:border-neutral-950"
+                        disabled={busy}
+                        className="w-full border border-neutral-300 px-3 py-2.5 text-sm outline-none transition focus:border-neutral-950 disabled:opacity-50"
                     />
                 </div>
             </section>
@@ -610,9 +426,8 @@ export default function PressEditForm({
                 <PressCoverUpload
                     cover={cover}
                     onChange={setCover}
-                    onUploaded={
-                        registerUploadedAsset
-                    }
+                    onUploaded={registerUploadedAsset}
+                    onUploadingChange={setCoverUploading}
                 />
             </div>
 
@@ -621,54 +436,37 @@ export default function PressEditForm({
                     Existing Images
                 </h2>
 
-                {existingMedia.length ===
-                    0 ? (
+                {existingMedia.length === 0 ? (
                     <p className="mt-3 text-sm text-neutral-400">
                         No existing images.
                     </p>
                 ) : (
                     <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                         {existingMedia.map(
-                            (
-                                media,
-                                index,
-                            ) => (
-                                <div
-                                    key={
-                                        media.id
-                                    }
-                                >
+                            (media, index) => (
+                                <div key={media.id}>
                                     <img
-                                        src={
-                                            media.url
-                                        }
+                                        src={media.url}
                                         alt=""
                                         className="h-auto w-full"
                                     />
 
                                     <div className="mt-2 flex items-center justify-between gap-3">
                                         <span className="text-xs text-neutral-400">
-                                            {index +
-                                                1}
+                                            {index + 1}
                                         </span>
 
                                         <button
                                             type="button"
-                                            disabled={
-                                                removingMediaId ===
-                                                media.id
-                                            }
+                                            disabled={busy}
                                             onClick={() =>
                                                 handleRemoveExistingMedia(
                                                     media,
                                                 )
                                             }
-                                            className="text-xs text-red-600 transition hover:text-red-800 disabled:opacity-50"
+                                            className="text-xs text-red-600 transition hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
-                                            {removingMediaId ===
-                                                media.id
-                                                ? 'Removing...'
-                                                : 'Remove'}
+                                            Remove
                                         </button>
                                     </div>
                                 </div>
@@ -680,15 +478,10 @@ export default function PressEditForm({
 
             <div className="border-t border-neutral-200 pt-8">
                 <PressImagesUpload
-                    images={
-                        newImages
-                    }
-                    onChange={
-                        setNewImages
-                    }
-                    onUploaded={
-                        registerUploadedAsset
-                    }
+                    images={newImages}
+                    onChange={setNewImages}
+                    onUploaded={registerUploadedAsset}
+                    onUploadingChange={setImagesUploading}
                 />
             </div>
 
@@ -696,16 +489,14 @@ export default function PressEditForm({
                 <label className="flex cursor-pointer items-center gap-3">
                     <input
                         type="checkbox"
-                        checked={
-                            form.isPublished
-                        }
+                        checked={form.isPublished}
                         onChange={(event) =>
                             updateForm(
                                 'isPublished',
-                                event.target
-                                    .checked,
+                                event.target.checked,
                             )
                         }
+                        disabled={busy}
                         className="h-4 w-4"
                     />
 
@@ -716,7 +507,10 @@ export default function PressEditForm({
             </div>
 
             {error && (
-                <p className="text-sm text-red-600">
+                <p
+                    role="alert"
+                    className="text-sm text-red-600"
+                >
                     {error}
                 </p>
             )}
@@ -724,30 +518,24 @@ export default function PressEditForm({
             <div className="flex flex-wrap items-center gap-4 border-t border-neutral-200 pt-8">
                 <button
                     type="submit"
-                    disabled={
-                        saving ||
-                        cancelling
-                    }
+                    disabled={busy}
                     className="bg-neutral-950 px-5 py-3 text-sm text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {saving
                         ? 'Saving...'
-                        : 'Save Changes'}
+                        : mediaUploading
+                            ? 'Uploading media...'
+                            : 'Save Changes'}
                 </button>
 
                 <button
                     type="button"
-                    disabled={
-                        saving ||
-                        cancelling
-                    }
-                    onClick={
-                        handleCancel
-                    }
+                    disabled={busy}
+                    onClick={handleCancel}
                     className="px-2 py-3 text-sm text-neutral-500 transition hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {cancelling
-                        ? 'Cleaning up...'
+                        ? 'Cancelling...'
                         : 'Cancel'}
                 </button>
             </div>

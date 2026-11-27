@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -8,11 +9,11 @@ const navigation = [
     { name: 'HOME', href: '/' },
     { name: 'PROJECTS', href: '/works' },
     { name: 'SOLO EXHIBITIONS', href: '/exhibitions' },
+    { name: 'COLLABORATIONS', href: '/projects' },
     { name: 'NEWS', href: '/news' },
     { name: 'ABOUT', href: '/about' },
     { name: 'PRESS', href: '/press' },
     { name: 'CONTACT', href: '/contact' },
-
 ];
 
 export default function PublicHeader() {
@@ -31,6 +32,9 @@ export default function PublicHeader() {
         <header className="font-public-nav relative z-50 bg-white">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="flex h-20 items-center justify-between">
+
+                    {/* Artist name */}
+
                     <Link
                         href="/"
                         className="text-[24px] font-bold tracking-[0.12em] text-neutral-950"
@@ -40,8 +44,9 @@ export default function PublicHeader() {
                     </Link>
 
                     {/* Desktop navigation */}
+
                     <nav
-                        className="hidden items-center gap-8 md:flex"
+                        className="hidden items-center gap-5 xl:flex 2xl:gap-8"
                         aria-label="Main navigation"
                     >
                         {navigation.map((item) => {
@@ -52,8 +57,8 @@ export default function PublicHeader() {
                                     key={item.href}
                                     href={item.href}
                                     className={`text-[12px] font-medium tracking-[0.1em] transition ${active
-                                        ? 'text-neutral-500'
-                                        : 'text-neutral-950 hover:text-neutral-950'
+                                            ? 'text-neutral-500'
+                                            : 'text-neutral-950 hover:text-neutral-950'
                                         }`}
                                 >
                                     {item.name}
@@ -63,13 +68,18 @@ export default function PublicHeader() {
                     </nav>
 
                     {/* Mobile menu button */}
+
                     <button
                         type="button"
-                        className="flex h-10 w-10 items-center justify-center text-neutral-950 md:hidden"
-                        onClick={() => setMenuOpen((current) => !current)}
+                        className="flex h-10 w-10 items-center justify-center text-neutral-950 xl:hidden"
+                        onClick={() =>
+                            setMenuOpen((current) => !current)
+                        }
                         aria-expanded={menuOpen}
                         aria-controls="mobile-navigation"
-                        aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                        aria-label={
+                            menuOpen ? 'Close menu' : 'Open menu'
+                        }
                     >
                         {menuOpen ? (
                             // Close icon
@@ -105,17 +115,20 @@ export default function PublicHeader() {
                             </svg>
                         )}
                     </button>
+
                 </div>
             </div>
 
             {/* Mobile navigation */}
+
             {menuOpen && (
                 <nav
                     id="mobile-navigation"
-                    className="absolute left-0 top-full w-full border-t border-neutral-100 bg-white md:hidden"
+                    className="absolute left-0 top-full w-full border-t border-neutral-100 bg-white xl:hidden"
                     aria-label="Mobile navigation"
                 >
                     <div className="mx-auto flex max-w-7xl flex-col px-4 py-6">
+
                         {navigation.map((item) => {
                             const active = isActive(item.href);
 
@@ -125,14 +138,15 @@ export default function PublicHeader() {
                                     href={item.href}
                                     onClick={() => setMenuOpen(false)}
                                     className={`border-b border-neutral-100 py-4 text-sm tracking-[0.08em] transition last:border-b-0 ${active
-                                        ? 'text-neutral-950'
-                                        : 'text-neutral-500'
+                                            ? 'text-neutral-950'
+                                            : 'text-neutral-500'
                                         }`}
                                 >
                                     {item.name}
                                 </Link>
                             );
                         })}
+
                     </div>
                 </nav>
             )}

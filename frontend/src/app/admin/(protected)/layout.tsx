@@ -47,6 +47,7 @@ export default async function ProtectedAdminLayout({
         redirect('/admin/login');
     }
 
+
     return (
         <>
             <header className="border-b border-neutral-200 bg-white">

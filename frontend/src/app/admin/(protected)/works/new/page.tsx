@@ -4,11 +4,10 @@ import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminFetch } from '@/lib/admin-fetch';
 
-type UploadedMedia = {
-  url: string;
-  publicId: string;
-  type: 'image' | 'video';
-};
+import {
+  directUpload,
+  type UploadedMedia,
+} from '@/lib/direct-upload';
 
 export default function NewWorkPage() {
   const router = useRouter();
@@ -49,54 +48,44 @@ export default function NewWorkPage() {
     setSlug(createSlug(value));
   }
 
+
   async function handleMediaUpload(files: FileList) {
+    if (isUploading || isSubmitting || isCancelling) {
+      return;
+    }
+
     setIsUploading(true);
     setError('');
 
+    let successfulUploads = 0;
+
     try {
-      const uploadedMedia: UploadedMedia[] = [];
-
       for (const file of Array.from(files)) {
-        const formData = new FormData();
+        const uploaded = await directUpload(file);
 
-        formData.append('file', file);
+        setMedia((current) => [
+          ...current,
+          uploaded,
+        ]);
 
-        const response = await adminFetch(
-          '/api/admin/upload/media',
-          {
-            method: 'POST',
-            body: formData,
-          },
-        );
-
-        if (!response.ok) {
-          const message = await response.text();
-
-          console.error('Upload failed:', message);
-
-          throw new Error('Media upload failed');
-        }
-
-        const data: UploadedMedia = await response.json();
-
-        uploadedMedia.push({
-          url: data.url,
-          publicId: data.publicId,
-          type: data.type,
-        });
+        successfulUploads++;
       }
-
-      setMedia((current) => [
-        ...current,
-        ...uploadedMedia,
-      ]);
     } catch (err) {
-      console.error(err);
-      setError('Images or videos could not be uploaded.');
+      console.error('Media upload failed:', err);
+
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Images or videos could not be uploaded.';
+
+      setError(
+        `${successfulUploads} file(s) uploaded. ${message}`,
+      );
     } finally {
       setIsUploading(false);
     }
   }
+
 
   async function handleRemoveMedia(
     item: UploadedMedia,
@@ -137,10 +126,12 @@ export default function NewWorkPage() {
       setError('Media could not be removed.');
     }
   }
+
   async function handleCancel() {
-    if (isUploading || isSubmitting) {
+    if (isUploading || isSubmitting || isCancelling) {
       return;
     }
+
     if (media.length === 0) {
       router.back();
       return;
@@ -148,12 +139,15 @@ export default function NewWorkPage() {
 
     const confirmed = window.confirm(
       'Cancel this project? Uploaded images and videos will be deleted.',
-
     );
+
     if (!confirmed) {
       return;
     }
+
     setError('');
+    setIsCancelling(true);
+
     try {
       for (const item of media) {
         const response = await adminFetch(
@@ -169,27 +163,37 @@ export default function NewWorkPage() {
             }),
           },
         );
+
         if (!response.ok) {
           throw new Error(
             `Failed to delete ${item.publicId}`,
           );
         }
+
+        setMedia((current) =>
+          current.filter(
+            (mediaItem) =>
+              mediaItem.publicId !== item.publicId,
+          ),
+        );
+
+        setCoverUrl((current) =>
+          current === item.url ? '' : current,
+        );
       }
-      setMedia([]);
-      setCoverUrl('');
+
       router.back();
     } catch (err) {
-      console.error('Cancel cleanup failed:', err,);
+      console.error('Cancel cleanup failed:', err);
+
       setError(
         'Some uploaded media could not be removed. Please try again.',
       );
-      setIsCancelling(true);
-    }
-    finally {
+    } finally {
       setIsCancelling(false);
-
     }
   }
+
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -642,7 +646,11 @@ export default function NewWorkPage() {
                   type="file"
                   accept="image/*,video/*"
                   multiple
-                  disabled={isUploading}
+                  disabled={
+                    isUploading ||
+                    isSubmitting ||
+                    isCancelling
+                  }
                   className="sr-only"
                   onChange={(event) => {
                     const files =
@@ -732,6 +740,11 @@ export default function NewWorkPage() {
                             handleRemoveMedia(item)
                           }
                           className="min-h-11 w-full rounded-xl px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                          disabled={
+                            isUploading ||
+                            isSubmitting ||
+                            isCancelling
+                          }
                         >
                           Remove
                         </button>

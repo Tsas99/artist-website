@@ -18,6 +18,8 @@ import { HomeMediaModule } from './home-media/home-media.module';
 import { NewsModule } from './news/news.moudule';
 import { ExhibitionModule } from './exhibtion/exhibition.module';
 import { ExhibitionMediaModule } from './exhibition-media/exhibition-media.module';
+import { ProjectModule } from './project/project.module';
+import { ProjectMediaModule } from './project-media/project-media.module';
 
 
 @Module({
@@ -36,7 +38,7 @@ import { ExhibitionMediaModule } from './exhibition-media/exhibition-media.modul
               limit: 20,
             },
           ],
-     }),
+     }), ProjectModule, ProjectMediaModule,
   ],
 
   controllers: [AppController],

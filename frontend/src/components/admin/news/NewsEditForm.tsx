@@ -7,6 +7,7 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { adminFetch } from '@/lib/admin-fetch';
+import { directUpload } from '@/lib/direct-upload';
 import type { NewsItem } from './types';
 
 type Props = {
@@ -42,6 +43,7 @@ export default function NewsEditForm({
     const [error, setError] =
         useState('');
 
+
     async function deleteUploadedPoster(
         publicId: string,
     ) {
@@ -49,13 +51,12 @@ export default function NewsEditForm({
             return;
         }
 
-        await adminFetch(
+        const response = await adminFetch(
             '/api/admin/upload/media',
             {
                 method: 'DELETE',
                 headers: {
-                    'Content-Type':
-                        'application/json',
+                    'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
                     publicId,
@@ -63,88 +64,72 @@ export default function NewsEditForm({
                 }),
             },
         );
+
+        if (!response.ok) {
+            throw new Error(
+                'Unable to delete uploaded poster.',
+            );
+        }
     }
+
+
 
     async function handlePosterUpload(
         file: File,
     ) {
+        if (uploading || saving) {
+            return;
+        }
+
+        const allowedImages = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+        ];
+
+        if (!allowedImages.includes(file.type)) {
+            setError(
+                'Please select a JPG, PNG or WebP image.',
+            );
+            return;
+        }
+
         setUploading(true);
         setError('');
 
         try {
-            const formData =
-                new FormData();
+            const uploaded = await directUpload(file);
 
-            formData.append(
-                'file',
-                file,
-            );
-
-            const response =
-                await adminFetch(
-                    '/api/admin/upload/media',
-                    {
-                        method: 'POST',
-                        body: formData,
-                    },
-                );
-
-            if (!response.ok) {
-                throw new Error(
-                    'Poster upload failed.',
-                );
-            }
-
-            const uploaded =
-                await response.json();
-
-            if (
-                uploaded.type !==
-                'image'
-            ) {
-                await deleteUploadedPoster(
-                    uploaded.publicId,
-                );
-
-                throw new Error(
-                    'Poster must be an image.',
-                );
-            }
-
-            /*
-             * If the user already uploaded a
-             * replacement during this edit
-             * session, remove that temporary
-             * replacement before using the
-             * newest one.
-             */
+            // Previous replacement may still be temporary.
+            // Delete it only if it is not the saved poster.
             if (
                 newPosterUploaded &&
                 posterPublicId &&
-                posterPublicId !==
-                news.posterPublicId
+                posterPublicId !== news.posterPublicId &&
+                posterPublicId !== uploaded.publicId
             ) {
-                await deleteUploadedPoster(
-                    posterPublicId,
-                );
+                try {
+                    await deleteUploadedPoster(
+                        posterPublicId,
+                    );
+                } catch (cleanupError) {
+                    console.error(
+                        'Previous temporary poster cleanup failed:',
+                        cleanupError,
+                    );
+                }
             }
 
-            setPosterUrl(
-                uploaded.url,
-            );
-
-            setPosterPublicId(
-                uploaded.publicId,
-            );
-
-            setNewPosterUploaded(
-                true,
-            );
+            setPosterUrl(uploaded.url);
+            setPosterPublicId(uploaded.publicId);
+            setNewPosterUploaded(true);
         } catch (error) {
             console.error(error);
 
             setError(
-                'Unable to upload poster.',
+                error instanceof Error
+                    ? error.message
+                    : 'Unable to upload poster.',
             );
         } finally {
             setUploading(false);
@@ -155,6 +140,9 @@ export default function NewsEditForm({
         event: FormEvent<HTMLFormElement>,
     ) {
         event.preventDefault();
+        if (saving || uploading) {
+            return;
+        }
 
         const form =
             event.currentTarget;
@@ -176,12 +164,7 @@ export default function NewsEditForm({
         const payload = {
             title,
 
-            /*
-             * Keep the existing slug.
-             * Changing the title should not
-             * unexpectedly break an existing
-             * public URL.
-             */
+
             slug: news.slug,
 
             category:
@@ -312,11 +295,10 @@ export default function NewsEditForm({
     }
 
     async function handleCancel() {
-        /*
-         * A new poster may already be on
-         * Cloudinary even though the DB has
-         * not been updated. Clean it up.
-         */
+        if (saving || uploading) {
+            return;
+        }
+
         if (
             newPosterUploaded &&
             posterPublicId &&

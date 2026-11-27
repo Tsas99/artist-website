@@ -22,6 +22,114 @@ export class WorkMediaService {
     private readonly uploadService: UploadService,
   ) {}
 
+
+
+async confirmAndCreate(
+  workId: number,
+  publicId: string,
+  type: 'image' | 'video',
+) {
+  if (!Number.isInteger(workId) || workId <= 0) {
+    throw new BadRequestException('Invalid work ID.');
+  }
+
+  if (
+    typeof publicId !== 'string' ||
+    !publicId.startsWith('artist-website/') ||
+    (type !== 'image' && type !== 'video')
+  ) {
+    throw new BadRequestException(
+      'Invalid upload information.',
+    );
+  }
+
+  const intent =
+    await this.prisma.mediaUploadIntent.findUnique({
+      where: { publicId },
+    });
+
+  if (
+    !intent ||
+    intent.workId !== workId ||
+    intent.type !== type ||
+    intent.usedAt !== null ||
+    intent.expiresAt < new Date()
+  ) {
+    throw new BadRequestException(
+      'Upload permission is invalid or expired.',
+    );
+  }
+
+  const work = await this.prisma.work.findUnique({
+    where: { id: workId },
+    select: { id: true },
+  });
+
+  if (!work) {
+    throw new NotFoundException('Work not found.');
+  }
+
+  const uploaded =
+    await this.uploadService.verifyUploadedMedia(
+      publicId,
+      type,
+    );
+
+  // Check for existing registration.
+  const existing =
+    await this.prisma.workMedia.findUnique({
+      where: { publicId },
+    });
+
+  if (existing) {
+    throw new BadRequestException(
+      'This media has already been registered.',
+    );
+  }
+
+  // Atomic transaction: consume permission and save media.
+  return this.prisma.$transaction(async (tx) => {
+    const consumed =
+      await tx.mediaUploadIntent.updateMany({
+        where: {
+          id: intent.id,
+          usedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+        data: {
+          usedAt: new Date(),
+        },
+      });
+
+    if (consumed.count !== 1) {
+      throw new BadRequestException(
+        'Upload permission has already been used.',
+      );
+    }
+
+    const lastMedia = await tx.workMedia.findFirst({
+      where: { workId },
+      orderBy: [
+        { sortOrder: 'desc' },
+        { id: 'desc' },
+      ],
+      select: { sortOrder: true },
+    });
+
+    return tx.workMedia.create({
+      data: {
+        workId,
+        url: uploaded.url,
+        publicId: uploaded.publicId,
+        type: uploaded.type,
+        sortOrder:
+          (lastMedia?.sortOrder ?? -1) + 1,
+      },
+    });
+  });
+}
+
+
   async uploadAndCreate(
   workId: number,
   file: UploadedMediaFile,

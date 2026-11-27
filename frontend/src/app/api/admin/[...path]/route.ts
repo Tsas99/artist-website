@@ -19,6 +19,8 @@ const ALLOWED_PREFIXES = [
   'press-media',
   'home-media',
   'news',
+   'projects',
+  'project-media',
 ];
 
 const ALLOWED_AUTH_PATH = 'auth/change-password';

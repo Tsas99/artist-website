@@ -54,6 +54,7 @@ export const ModelName = {
   Artist: 'Artist',
   Work: 'Work',
   WorkMedia: 'WorkMedia',
+  MediaUploadIntent: 'MediaUploadIntent',
   WorkLink: 'WorkLink',
   Admin: 'Admin',
   About: 'About',
@@ -63,7 +64,10 @@ export const ModelName = {
   HomeMedia: 'HomeMedia',
   News: 'News',
   Exhibition: 'Exhibition',
-  ExhibitionMedia: 'ExhibitionMedia'
+  ExhibitionMedia: 'ExhibitionMedia',
+  Project: 'Project',
+  ProjectMedia: 'ProjectMedia',
+  ProjectLink: 'ProjectLink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -129,6 +133,19 @@ export const WorkMediaScalarFieldEnum = {
 } as const
 
 export type WorkMediaScalarFieldEnum = (typeof WorkMediaScalarFieldEnum)[keyof typeof WorkMediaScalarFieldEnum]
+
+
+export const MediaUploadIntentScalarFieldEnum = {
+  id: 'id',
+  workId: 'workId',
+  publicId: 'publicId',
+  type: 'type',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MediaUploadIntentScalarFieldEnum = (typeof MediaUploadIntentScalarFieldEnum)[keyof typeof MediaUploadIntentScalarFieldEnum]
 
 
 export const WorkLinkScalarFieldEnum = {
@@ -278,6 +295,53 @@ export const ExhibitionMediaScalarFieldEnum = {
 } as const
 
 export type ExhibitionMediaScalarFieldEnum = (typeof ExhibitionMediaScalarFieldEnum)[keyof typeof ExhibitionMediaScalarFieldEnum]
+
+
+export const ProjectScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  slug: 'slug',
+  description: 'description',
+  category: 'category',
+  year: 'year',
+  location: 'location',
+  organizer: 'organizer',
+  collaborators: 'collaborators',
+  role: 'role',
+  funders: 'funders',
+  coverUrl: 'coverUrl',
+  coverPublicId: 'coverPublicId',
+  isPublished: 'isPublished',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const ProjectMediaScalarFieldEnum = {
+  id: 'id',
+  url: 'url',
+  publicId: 'publicId',
+  type: 'type',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  projectId: 'projectId'
+} as const
+
+export type ProjectMediaScalarFieldEnum = (typeof ProjectMediaScalarFieldEnum)[keyof typeof ProjectMediaScalarFieldEnum]
+
+
+export const ProjectLinkScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  url: 'url',
+  sortOrder: 'sortOrder',
+  projectId: 'projectId'
+} as const
+
+export type ProjectLinkScalarFieldEnum = (typeof ProjectLinkScalarFieldEnum)[keyof typeof ProjectLinkScalarFieldEnum]
 
 
 export const SortOrder = {

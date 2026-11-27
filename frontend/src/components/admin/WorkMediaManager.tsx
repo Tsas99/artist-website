@@ -3,6 +3,10 @@
 import { useEffect, useState } from 'react';
 import type { Work } from './WorkInfoEditor';
 import { adminFetch } from '@/lib/admin-fetch';
+import { directUpload } from '@/lib/direct-upload';
+
+
+
 
 type WorkMedia = {
     id: number;
@@ -60,6 +64,7 @@ export default function WorkMediaManager({
             setIsLoading(false);
         }
     }
+
     async function handleMediaUpload(files: FileList) {
         if (isUploading) return;
 
@@ -67,55 +72,36 @@ export default function WorkMediaManager({
         onError('');
 
         let successfulUploads = 0;
+        let uploadError = '';
 
         try {
             for (const file of Array.from(files)) {
-                const formData = new FormData();
-
-                formData.append('file', file);
-                formData.append('workId', String(work.id));
-
-                // Backend handles:
-                // Sharp optimization
-                // Cloudinary upload
-                // PostgreSQL save
-                // Cleanup if database save fails
-                const response = await adminFetch(
-                    '/api/admin/work-media/upload',
-                    {
-                        method: 'POST',
-                        body: formData,
-                    },
-                );
-
-                if (!response.ok) {
-                    const errorText = await response.text();
-
-                    throw new Error(
-                        `Media upload failed: ${errorText}`,
-                    );
-                }
+                await directUpload(file, work.id);
 
                 successfulUploads++;
             }
         } catch (error) {
             console.error('Media upload failed:', error);
 
-            onError(
+            uploadError =
                 error instanceof Error
                     ? error.message
-                    : 'Media could not be uploaded.',
-            );
+                    : 'Media could not be uploaded.';
         } finally {
             try {
-                // Refresh the gallery even when an earlier
-                // file succeeded but a later file failed.
                 await loadMedia();
+
+                if (uploadError) {
+                    onError(
+                        `${successfulUploads} file(s) uploaded. ${uploadError}`,
+                    );
+                }
             } finally {
                 setIsUploading(false);
             }
         }
     }
+
 
     async function setCoverImage(item: WorkMedia) {
         try {

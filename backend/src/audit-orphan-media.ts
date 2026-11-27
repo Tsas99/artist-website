@@ -29,9 +29,6 @@ async function main() {
   });
 
   try {
-    // =====================================================
-    // 1. READ ALL MEDIA REFERENCES FROM DATABASE
-    // =====================================================
 
     const [
       works,
@@ -101,9 +98,6 @@ async function main() {
       })
     ]);
 
-    // =====================================================
-    // 2. COLLECT ALL PUBLIC IDs USED BY DATABASE
-    // =====================================================
 
     const usedPublicIds = new Set<string>();
 
@@ -151,9 +145,7 @@ async function main() {
       addPublicId(item.publicId);
     })
 
-    // =====================================================
-    // 3. PROTECT LEGACY Work.imageUrls
-    // =====================================================
+
 
     const legacyImageUrls = new Set<string>();
 
@@ -165,9 +157,7 @@ async function main() {
       });
     });
 
-    // =====================================================
-    // 4. READ CLOUDINARY ASSETS
-    // =====================================================
+
 
     async function getResources(
       resourceType: 'image' | 'video',
@@ -210,9 +200,7 @@ async function main() {
       ...videos,
     ];
 
-    // =====================================================
-    // 5. CREATE CLOUDINARY PUBLIC ID SET
-    // =====================================================
+
 
     const cloudinaryPublicIds = new Set(
       cloudinaryAssets.map(
@@ -220,14 +208,6 @@ async function main() {
       ),
     );
 
-    // =====================================================
-    // 6. FIND CLOUDINARY ORPHANS
-    //
-    // Cloudinary asset exists
-    // but database does not reference it.
-    //
-    // Legacy imageUrls are protected.
-    // =====================================================
 
     const orphanCandidates =
       cloudinaryAssets.filter((asset) => {
@@ -246,12 +226,7 @@ async function main() {
         return true;
       });
 
-    // =====================================================
-    // 7. FIND BROKEN DATABASE REFERENCES
-    //
-    // Database references a publicId
-    // but Cloudinary no longer contains it.
-    // =====================================================
+
 
     const missingFromCloudinary = [
       ...usedPublicIds,
@@ -260,9 +235,7 @@ async function main() {
         !cloudinaryPublicIds.has(publicId),
     );
 
-    // =====================================================
-// 7.1 FIND WHERE BROKEN REFERENCES ARE USED
-// =====================================================
+
 
 const brokenReferenceDetails: Array<{
   publicId: string;
@@ -366,12 +339,7 @@ for (const publicId of missingFromCloudinary) {
 }
 
 
-    // =====================================================
-    // 8. REPORT
-    //
-    // IMPORTANT:
-    // THIS SCRIPT DOES NOT DELETE ANYTHING.
-    // =====================================================
+
 
     console.log('');
     console.log(
@@ -448,10 +416,7 @@ for (const publicId of missingFromCloudinary) {
       );
     }
 
-    // =====================================================
-    // =====================================================
-// 10. PRINT DB REFERENCES MISSING FROM CLOUDINARY
-// =====================================================
+
 
 if (brokenReferenceDetails.length > 0) {
   console.log('');
@@ -492,9 +457,7 @@ if (brokenReferenceDetails.length > 0) {
   );
 }
 
-    // =====================================================
-    // 11. FINAL SAFETY MESSAGE
-    // =====================================================
+
 
     console.log('');
     console.log(

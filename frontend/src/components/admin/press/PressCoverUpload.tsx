@@ -1,11 +1,13 @@
+
 'use client';
 
 import {
     type ChangeEvent,
+    useRef,
     useState,
 } from 'react';
 
-import { adminFetch } from '@/lib/admin-fetch';
+import { directUpload } from '@/lib/direct-upload';
 import type { UploadedPressImage } from './types';
 
 type PressCoverUploadProps = {
@@ -18,12 +20,17 @@ type PressCoverUploadProps = {
     onUploaded: (
         image: UploadedPressImage,
     ) => void;
+
+    onUploadingChange: (
+        uploading: boolean,
+    ) => void;
 };
 
 export default function PressCoverUpload({
     cover,
     onChange,
     onUploaded,
+    onUploadingChange,
 }: PressCoverUploadProps) {
     const [uploading, setUploading] =
         useState(false);
@@ -31,75 +38,71 @@ export default function PressCoverUpload({
     const [error, setError] =
         useState('');
 
+    const uploadingRef = useRef(false);
+
     async function handleUpload(
         event: ChangeEvent<HTMLInputElement>,
     ) {
-        const file =
-            event.target.files?.[0];
+        const file = event.target.files?.[0];
 
         event.target.value = '';
 
-        if (!file) {
+        if (!file || uploadingRef.current) {
             return;
         }
 
+        const allowedImages = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+        ];
+
+        if (!allowedImages.includes(file.type)) {
+            setError(
+                'Please select a JPG, PNG or WebP image.',
+            );
+            return;
+        }
+
+        uploadingRef.current = true;
         setUploading(true);
+        onUploadingChange(true);
         setError('');
 
         try {
-            const formData =
-                new FormData();
+            const uploaded = await directUpload(file);
 
-            formData.append(
-                'file',
-                file,
-            );
-
-            const response =
-                await adminFetch(
-                    '/api/admin/upload/media',
-                    {
-                        method: 'POST',
-                        body: formData,
-                    },
-                );
-
-            if (!response.ok) {
+            if (uploaded.type !== 'image') {
                 throw new Error(
-                    'Failed to upload cover.',
+                    'Press cover must be an image.',
                 );
             }
 
-            const data =
-                await response.json();
-
-            const uploaded: UploadedPressImage =
-            {
-                url: data.url,
-                publicId:
-                    data.publicId,
+            const coverImage: UploadedPressImage = {
+                url: uploaded.url,
+                publicId: uploaded.publicId,
             };
 
-            /*
-             * Parent tracks every newly
-             * uploaded asset for cleanup.
-             */
-            onUploaded(uploaded);
+            // Register new asset in the parent.
+            onUploaded(coverImage);
 
-            /*
-             * Replace current UI cover.
-             * Existing DB/Cloudinary cover
-             * is NOT deleted here.
-             */
-            onChange(uploaded);
+            // Update the displayed cover.
+            onChange(coverImage);
         } catch (err) {
+            console.error(
+                'Press cover upload failed:',
+                err,
+            );
+
             setError(
                 err instanceof Error
                     ? err.message
                     : 'Cover upload failed.',
             );
         } finally {
+            uploadingRef.current = false;
             setUploading(false);
+            onUploadingChange(false);
         }
     }
 
@@ -120,13 +123,18 @@ export default function PressCoverUpload({
                 <div className="mb-4 max-w-sm">
                     <img
                         src={cover.url}
-                        alt=""
+                        alt="Press cover"
                         className="h-auto w-full"
                     />
                 </div>
             )}
 
-            <label className="inline-flex cursor-pointer border border-neutral-300 px-4 py-2.5 text-sm text-neutral-700 transition hover:border-neutral-950 hover:text-neutral-950">
+            <label
+                className={`inline-flex cursor-pointer border border-neutral-300 px-4 py-2.5 text-sm text-neutral-700 transition hover:border-neutral-950 hover:text-neutral-950 ${uploading
+                        ? 'pointer-events-none opacity-40'
+                        : ''
+                    }`}
+            >
                 {uploading
                     ? 'Uploading...'
                     : cover
@@ -137,15 +145,16 @@ export default function PressCoverUpload({
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     disabled={uploading}
-                    onChange={
-                        handleUpload
-                    }
+                    onChange={handleUpload}
                     className="hidden"
                 />
             </label>
 
             {error && (
-                <p className="mt-3 text-sm text-red-600">
+                <p
+                    role="alert"
+                    className="mt-3 text-sm text-red-600"
+                >
                     {error}
                 </p>
             )}
