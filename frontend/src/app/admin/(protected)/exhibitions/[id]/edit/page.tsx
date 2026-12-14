@@ -9,8 +9,10 @@ import ExhibitionInfoEditor, {
     type Exhibition,
 } from '@/components/admin/ExhibitionInfoEditor';
 
+import ExhibitionBannerManager from '@/components/admin/ExhibitionBannerManager';
 import ExhibitionMediaManager from '@/components/admin/ExhibitionMediaManager';
 import ExhibitionPublishToggle from '@/components/admin/ExhibitionPublishToggle';
+
 import { adminFetch } from '@/lib/admin-fetch';
 
 export default function AdminExhibitionEditPage() {
@@ -22,8 +24,15 @@ export default function AdminExhibitionEditPage() {
     const [exhibition, setExhibition] =
         useState<Exhibition | null>(null);
 
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [isLoading, setIsLoading] =
+        useState(true);
+
+    const [error, setError] =
+        useState('');
+
+    // ==========================================
+    // LOAD EXHIBITION
+    // ==========================================
 
     useEffect(() => {
         if (!id) return;
@@ -40,10 +49,13 @@ export default function AdminExhibitionEditPage() {
                 );
 
                 if (!response.ok) {
-                    throw new Error('Failed to load exhibition');
+                    throw new Error(
+                        'Failed to load exhibition',
+                    );
                 }
 
-                const data: Exhibition = await response.json();
+                const data: Exhibition =
+                    await response.json();
 
                 if (!cancelled) {
                     setExhibition(data);
@@ -52,7 +64,9 @@ export default function AdminExhibitionEditPage() {
                 console.error(err);
 
                 if (!cancelled) {
-                    setError('Exhibition could not be loaded.');
+                    setError(
+                        'Exhibition could not be loaded.',
+                    );
                 }
             } finally {
                 if (!cancelled) {
@@ -68,6 +82,10 @@ export default function AdminExhibitionEditPage() {
         };
     }, [id]);
 
+    // ==========================================
+    // LOADING STATE
+    // ==========================================
+
     if (isLoading) {
         return (
             <main className="min-h-screen bg-neutral-50">
@@ -80,10 +98,15 @@ export default function AdminExhibitionEditPage() {
         );
     }
 
+    // ==========================================
+    // NOT FOUND STATE
+    // ==========================================
+
     if (!exhibition) {
         return (
             <main className="min-h-screen bg-neutral-50">
                 <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+
                     <Link
                         href="/admin/exhibitions"
                         className="mb-5 inline-block text-sm text-neutral-500 hover:text-neutral-950"
@@ -94,15 +117,25 @@ export default function AdminExhibitionEditPage() {
                     <p className="text-sm text-red-600">
                         {error || 'Exhibition not found.'}
                     </p>
+
                 </div>
             </main>
         );
     }
 
+    // ==========================================
+    // EXHIBITION EDIT PAGE
+    // ==========================================
+
     return (
         <main className="min-h-screen bg-neutral-50">
+
             <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+
+                {/* PAGE HEADER */}
+
                 <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+
                     <div>
                         <button
                             type="button"
@@ -130,7 +163,10 @@ export default function AdminExhibitionEditPage() {
                         onExhibitionChange={setExhibition}
                         onError={setError}
                     />
+
                 </header>
+
+                {/* ERROR MESSAGE */}
 
                 {error && (
                     <div
@@ -141,20 +177,38 @@ export default function AdminExhibitionEditPage() {
                     </div>
                 )}
 
+                {/* EXHIBITION EDIT SECTIONS */}
+
                 <div className="space-y-8">
+
+                    {/* EXHIBITION BANNER */}
+
+                    <ExhibitionBannerManager
+                        exhibition={exhibition}
+                        onExhibitionChange={setExhibition}
+                        onError={setError}
+                    />
+
+                    {/* EXHIBITION INFORMATION */}
+
                     <ExhibitionInfoEditor
                         exhibition={exhibition}
                         onExhibitionChange={setExhibition}
                         onError={setError}
                     />
 
+                    {/* EXHIBITION POSTER & GALLERY */}
+
                     <ExhibitionMediaManager
                         exhibition={exhibition}
                         onExhibitionChange={setExhibition}
                         onError={setError}
                     />
+
                 </div>
+
             </div>
+
         </main>
     );
 }

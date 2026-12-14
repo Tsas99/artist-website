@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -23,57 +24,89 @@ export default function WorkGallery({
     const [activeImageIndex, setActiveImageIndex] =
         useState<number | null>(null);
 
-    const images = media.filter(
+    const sortedMedia = [...media].sort(
+        (a, b) =>
+            a.sortOrder - b.sortOrder ||
+            a.id - b.id,
+    );
+
+    // Separate images and videos
+
+    const images = sortedMedia.filter(
         (item) => item.type === 'image',
     );
+
+    const videos = sortedMedia.filter(
+        (item) => item.type === 'video',
+    );
+
+
+    const imageCount = images.length;
 
     const activeImage =
         activeImageIndex !== null
             ? images[activeImageIndex]
             : null;
 
+    const isLightboxOpen = activeImageIndex !== null;
+
     function closeLightbox() {
         setActiveImageIndex(null);
     }
 
     function showPreviousImage() {
-        if (activeImageIndex === null) {
-            return;
-        }
+        setActiveImageIndex((current) => {
+            if (current === null || imageCount === 0) {
+                return current;
+            }
 
-        setActiveImageIndex(
-            (activeImageIndex - 1 + images.length) %
-            images.length,
-        );
+            return (
+                (current - 1 + imageCount) %
+                imageCount
+            );
+        });
     }
 
     function showNextImage() {
-        if (activeImageIndex === null) {
-            return;
-        }
+        setActiveImageIndex((current) => {
+            if (current === null || imageCount === 0) {
+                return current;
+            }
 
-        setActiveImageIndex(
-            (activeImageIndex + 1) %
-            images.length,
-        );
+            return (current + 1) % imageCount;
+        });
     }
 
+    // Keyboard navigation and scroll lock
     useEffect(() => {
-        if (activeImageIndex === null) {
+        if (!isLightboxOpen || imageCount === 0) {
             return;
         }
 
         function handleKeyDown(event: KeyboardEvent) {
             if (event.key === 'Escape') {
-                closeLightbox();
+                setActiveImageIndex(null);
             }
 
             if (event.key === 'ArrowLeft') {
-                showPreviousImage();
+                event.preventDefault();
+
+                setActiveImageIndex((current) =>
+                    current === null
+                        ? null
+                        : (current - 1 + imageCount) %
+                        imageCount,
+                );
             }
 
             if (event.key === 'ArrowRight') {
-                showNextImage();
+                event.preventDefault();
+
+                setActiveImageIndex((current) =>
+                    current === null
+                        ? null
+                        : (current + 1) % imageCount,
+                );
             }
         }
 
@@ -96,7 +129,7 @@ export default function WorkGallery({
             document.body.style.overflow =
                 previousOverflow;
         };
-    }, [activeImageIndex]);
+    }, [isLightboxOpen, imageCount]);
 
     if (media.length === 0) {
         return null;
@@ -105,50 +138,64 @@ export default function WorkGallery({
     return (
         <>
             <section className="mt-14 border-t border-neutral-200 pt-10 sm:mt-20 sm:pt-14">
-                <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-3">
-                    {media.map((item) => {
-                        if (item.type === 'video') {
-                            return (
-                                <div key={item.id}>
-                                    <video
-                                        src={item.url}
-                                        controls
-                                        preload="metadata"
-                                        className="h-auto w-full"
-                                    />
-                                </div>
-                            );
-                        }
+                {/* Images — Gapless Grid */}
 
-                        const imageIndex =
-                            images.findIndex(
-                                (image) =>
-                                    image.id === item.id,
-                            );
+                {images.length > 0 && (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-0">
 
-                        return (
+                        {images.map((item, index) => (
                             <button
                                 key={item.id}
                                 type="button"
                                 onClick={() =>
-                                    setActiveImageIndex(
-                                        imageIndex,
-                                    )
+                                    setActiveImageIndex(index)
                                 }
-                                className="block w-full cursor-zoom-in text-left"
-                                aria-label={`Open ${workTitle} image ${imageIndex + 1}`}
+                                className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden bg-neutral-100"
+                                aria-label={`Open ${workTitle} image ${index + 1}`}
                             >
                                 <img
                                     src={item.url}
-                                    alt={`${workTitle} detail ${imageIndex + 1}`}
+                                    alt={`${workTitle} detail ${index + 1}`}
                                     loading="lazy"
-                                    className="h-auto w-full"
+                                    decoding="async"
+                                    className="block h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
                                 />
                             </button>
-                        );
-                    })}
-                </div>
+                        ))}
+
+                    </div>
+                )}
+
+                {/* Videos — full width below images */}
+
+                {videos.length > 0 && (
+                    <div
+                        className={`space-y-10 sm:space-y-14 ${images.length > 0
+                            ? 'mt-10 sm:mt-14'
+                            : ''
+                            }`}
+                    >
+                        {videos.map((item) => (
+                            <div
+                                key={item.id}
+                                className="w-full"
+                            >
+                                <video
+                                    src={item.url}
+                                    controls
+                                    playsInline
+                                    preload="metadata"
+                                    className="block h-auto w-full bg-black"
+                                    aria-label={`${workTitle} video`}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                )}
+
             </section>
+
+            {/* Image Lightbox */}
 
             {activeImage && (
                 <div
@@ -158,16 +205,24 @@ export default function WorkGallery({
                     aria-label={`${workTitle} image viewer`}
                     onClick={closeLightbox}
                 >
+
+                    {/* Close button */}
+
                     <button
                         type="button"
-                        onClick={closeLightbox}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            closeLightbox();
+                        }}
                         className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-2xl text-white transition hover:bg-white/20 sm:right-6 sm:top-6"
                         aria-label="Close image viewer"
                     >
                         ×
                     </button>
 
-                    {images.length > 1 && (
+                    {/* Previous and next buttons */}
+
+                    {imageCount > 1 && (
                         <>
                             <button
                                 type="button"
@@ -195,25 +250,28 @@ export default function WorkGallery({
                         </>
                     )}
 
-                    <div
-                        className="flex h-full w-full items-center justify-center px-4 py-20 sm:px-20 sm:py-16"
-                        onClick={(event) =>
-                            event.stopPropagation()
-                        }
-                    >
+                    {/* Enlarged image */}
+
+                    <div className="flex h-full w-full items-center justify-center px-4 py-20 sm:px-20 sm:py-16">
                         <img
                             src={activeImage.url}
                             alt={`${workTitle} enlarged image ${activeImageIndex! + 1}`}
                             className="max-h-full max-w-full object-contain"
+                            onClick={(event) =>
+                                event.stopPropagation()
+                            }
                         />
                     </div>
 
-                    {images.length > 1 && (
-                        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-black/40 px-3 py-1.5 text-xs text-white/80">
+                    {/* Image counter */}
+
+                    {imageCount > 1 && (
+                        <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-black/40 px-3 py-1.5 text-xs text-white/80">
                             {activeImageIndex! + 1} /{' '}
-                            {images.length}
+                            {imageCount}
                         </div>
                     )}
+
                 </div>
             )}
         </>

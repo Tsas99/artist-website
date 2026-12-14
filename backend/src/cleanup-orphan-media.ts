@@ -90,6 +90,7 @@ async function main() {
       prisma.exhibition.findMany({
         select:{
           coverPublicId: true,
+          bannerPublicId: true,
         },
       }),
 
@@ -144,6 +145,7 @@ async function main() {
 
     exhibitions.forEach((item) => {
       addPublicId(item.coverPublicId);
+      addPublicId(item.bannerPublicId)
     });
 
     exhibitionMedia.forEach((item) => {
@@ -308,7 +310,26 @@ async function main() {
       );
       return;
     }
+    const shouldExecute =
+  process.argv.includes('--execute');
 
+if (!shouldExecute) {
+  console.log('');
+  console.log('DRY RUN — nothing was deleted.');
+
+  orphanCandidates.forEach((asset) => {
+    console.log(
+      `[CANDIDATE] [${asset.resource_type}] ${asset.public_id}`,
+    );
+  });
+
+  console.log('');
+  console.log(
+    'Use --execute to perform actual cleanup.',
+  );
+
+  return;
+}
     console.log('');
     console.log(
       'Deleting orphan media...',

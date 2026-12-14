@@ -87,6 +87,7 @@ async function main() {
         select:{
           id: true,
           coverPublicId:true,
+          bannerPublicId: true,
         },
       }),
       prisma.exhibitionMedia.findMany({
@@ -139,6 +140,7 @@ async function main() {
 
     exhibitions.forEach((item) => {
       addPublicId(item.coverPublicId);
+      addPublicId(item.bannerPublicId)
     });
 
     exhibitionMedia.forEach((item) => {
@@ -315,15 +317,23 @@ for (const publicId of missingFromCloudinary) {
     }
   });
 
-  exhibitions.forEach((item) =>{
-    if (item.coverPublicId === publicId) {
-      brokenReferenceDetails.push({
-        publicId,
-        source:'Exhibition.coverPublicId',
-        recordId: item.id,
-      });
-    }
-  });
+exhibitions.forEach((item) => {
+  if (item.coverPublicId === publicId) {
+    brokenReferenceDetails.push({
+      publicId,
+      source: 'Exhibition.coverPublicId',
+      recordId: item.id,
+    });
+  }
+
+  if (item.bannerPublicId === publicId) {
+    brokenReferenceDetails.push({
+      publicId,
+      source: 'Exhibition.bannerPublicId',
+      recordId: item.id,
+    });
+  }
+});
 
   exhibitionMedia.forEach((item) => {
     if (item.publicId === publicId) {

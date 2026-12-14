@@ -49,7 +49,7 @@ export default function HomeSlideshow({
 
     return (
         <section className="w-full pt-10 pb-8">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-[1300]  px-4 sm:px-6 lg:px-8">
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-neutral-100">
                     {images.map((image, index) => {
                         const isCurrent = index === currentIndex;

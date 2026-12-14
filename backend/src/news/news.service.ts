@@ -151,18 +151,20 @@ export class NewsService {
   async remove(id: number) {
     const news = await this.findOne(id);
 
-    if (
-      news.posterPublicId &&
-      news.posterUrl
-    ) {
-      await this.uploadService.deleteMedia(
+    // Delete database record first.
+    const deletedNews =
+      await this.prisma.news.delete({
+        where: { id },
+      });
+
+    // Delete Cloudinary poster only if unused.
+    if (news.posterPublicId) {
+      await this.uploadService.deleteMediaIfUnused(
         news.posterPublicId,
         'image',
       );
     }
 
-    return this.prisma.news.delete({
-      where: { id },
-    });
+    return deletedNews;
   }
 }

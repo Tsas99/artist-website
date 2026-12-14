@@ -86,7 +86,12 @@ export default function PressGrid({
                             >
                                 {entry.linkTitle?.trim() ||
                                     'Read more'}
-                                <span aria-hidden="true">↗</span>
+                                <span
+                                    aria-hidden="true"
+                                    className="shrink-0 text-xs"
+                                >
+                                    🔗
+                                </span>
                             </a>
                         )}
                     </article>

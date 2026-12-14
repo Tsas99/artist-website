@@ -1,4 +1,3 @@
-
 import {
   BadRequestException,
   Injectable,
@@ -58,9 +57,10 @@ export class PressService {
 
       include: {
         media: {
-          orderBy: {
-            sortOrder: 'asc',
-          },
+          orderBy: [
+            { sortOrder: 'asc' },
+            { id: 'asc' },
+          ],
         },
       },
     });
@@ -72,9 +72,10 @@ export class PressService {
     return this.prisma.press.findMany({
       include: {
         media: {
-          orderBy: {
-            sortOrder: 'asc',
-          },
+          orderBy: [
+            { sortOrder: 'asc' },
+            { id: 'asc' },
+          ],
         },
       },
 
@@ -96,9 +97,10 @@ export class PressService {
 
         include: {
           media: {
-            orderBy: {
-              sortOrder: 'asc',
-            },
+            orderBy: [
+              { sortOrder: 'asc' },
+              { id: 'asc' },
+            ],
           },
         },
       });
@@ -122,9 +124,10 @@ export class PressService {
 
         include: {
           media: {
-            orderBy: {
-              sortOrder: 'asc',
-            },
+            orderBy: [
+              { sortOrder: 'asc' },
+              { id: 'asc' },
+            ],
           },
         },
       });
@@ -176,16 +179,18 @@ export class PressService {
 
       include: {
         media: {
-          orderBy: {
-            sortOrder: 'asc',
-          },
+          orderBy: [
+            { sortOrder: 'asc' },
+            { id: 'asc' },
+          ],
         },
       },
     });
   }
 
   // DELETE PRESS
-  // Delete Cloudinary images before database entry.
+  // Delete database records first.
+  // Protect shared Cloudinary references.
   async remove(id: number) {
     const press =
       await this.prisma.press.findUnique({
@@ -204,28 +209,48 @@ export class PressService {
       );
     }
 
-    // Delete cover image.
+    // Collect unique Cloudinary public IDs.
+    const publicIds = new Set<string>();
+
     if (press.coverPublicId) {
-      await this.uploadService.deleteMedia(
-        press.coverPublicId,
-        'image',
-      );
+      publicIds.add(press.coverPublicId);
     }
 
-    // Delete gallery images.
     for (const media of press.media) {
-      await this.uploadService.deleteMedia(
-        media.publicId,
+      if (media.publicId) {
+        publicIds.add(media.publicId);
+      }
+    }
+
+    // Delete gallery records and press entry
+    // inside one database transaction.
+    const deletedPress =
+      await this.prisma.$transaction(
+        async (tx) => {
+          await tx.pressMedia.deleteMany({
+            where: {
+              pressId: id,
+            },
+          });
+
+          return tx.press.delete({
+            where: {
+              id,
+            },
+          });
+        },
+      );
+
+    // Delete Cloudinary images only when
+    // no database reference remains.
+    for (const publicId of publicIds) {
+      await this.uploadService.deleteMediaIfUnused(
+        publicId,
         'image',
       );
     }
 
-    // Delete press entry.
-    return this.prisma.press.delete({
-      where: {
-        id,
-      },
-    });
+    return deletedPress;
   }
 
   // REORDER PRESS

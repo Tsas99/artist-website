@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   NotFoundException,
@@ -16,6 +17,10 @@ export class HomeMediaService {
     private readonly uploadService: UploadService,
   ) {}
 
+  // ==========================================
+  // CREATE HOME MEDIA
+  // ==========================================
+
   create(
     createHomeMediaDto: CreateHomeMediaDto,
   ) {
@@ -24,18 +29,22 @@ export class HomeMediaService {
     });
   }
 
+  // ==========================================
+  // GET ALL HOME MEDIA
+  // ==========================================
+
   findAll() {
     return this.prisma.homeMedia.findMany({
       orderBy: [
-        {
-          sortOrder: 'asc',
-        },
-        {
-          id: 'asc',
-        },
+        { sortOrder: 'asc' },
+        { id: 'asc' },
       ],
     });
   }
+
+  // ==========================================
+  // GET SINGLE HOME MEDIA
+  // ==========================================
 
   async findOne(id: number) {
     const media =
@@ -52,6 +61,10 @@ export class HomeMediaService {
     return media;
   }
 
+  // ==========================================
+  // UPDATE HOME MEDIA
+  // ==========================================
+
   async update(
     id: number,
     updateHomeMediaDto: UpdateHomeMediaDto,
@@ -64,16 +77,27 @@ export class HomeMediaService {
     });
   }
 
+  // ==========================================
+  // REMOVE HOME MEDIA
+  // ==========================================
+
   async remove(id: number) {
     const media = await this.findOne(id);
 
-    await this.uploadService.deleteMedia(
+    // Delete database record first.
+
+    const deletedMedia =
+      await this.prisma.homeMedia.delete({
+        where: { id },
+      });
+
+    // Delete Cloudinary asset only if unused.
+
+    await this.uploadService.deleteMediaIfUnused(
       media.publicId,
       'image',
     );
 
-    return this.prisma.homeMedia.delete({
-      where: { id },
-    });
+    return deletedMedia;
   }
 }

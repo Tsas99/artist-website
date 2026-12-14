@@ -29,6 +29,10 @@ export default function NewsEditForm({
         news.posterPublicId ?? '',
     );
 
+    const [externalLink, setExternalLink] = useState(
+        news.externalLink ?? '',
+    );
+
     const [
         newPosterUploaded,
         setNewPosterUploaded,
@@ -208,14 +212,7 @@ export default function NewsEditForm({
                 posterPublicId ||
                 undefined,
 
-            externalLink:
-                String(
-                    formData.get(
-                        'externalLink',
-                    ) ?? '',
-                ).trim() ||
-                undefined,
-
+            externalLink: externalLink.trim() || null,
             isPublished:
                 formData.get(
                     'isPublished',
@@ -459,16 +456,40 @@ export default function NewsEditForm({
                 />
             </div>
 
-            <Field
-                label="External Link"
-                name="externalLink"
-                type="url"
-                defaultValue={
-                    news.externalLink ??
-                    ''
-                }
-                placeholder="https://..."
-            />
+            <div>
+                <div className="mb-2 flex items-center justify-between">
+                    <label
+                        htmlFor="externalLink"
+                        className="text-xs uppercase tracking-[0.12em] text-neutral-500"
+                    >
+                        External Link
+                    </label>
+
+                    {externalLink && (
+                        <button
+                            type="button"
+                            disabled={saving || uploading}
+                            onClick={() => setExternalLink('')}
+                            className="text-xs text-red-500 transition-colors hover:text-red-700 disabled:opacity-40"
+                        >
+                            Remove Link
+                        </button>
+                    )}
+                </div>
+
+                <input
+                    id="externalLink"
+                    name="externalLink"
+                    type="url"
+                    value={externalLink}
+                    onChange={(event) =>
+                        setExternalLink(event.target.value)
+                    }
+                    placeholder="https://..."
+                    disabled={saving || uploading}
+                    className="w-full border-b border-neutral-300 py-2 text-sm outline-none transition-colors focus:border-neutral-950"
+                />
+            </div>
 
             <label className="flex items-center gap-3 text-sm">
                 <input

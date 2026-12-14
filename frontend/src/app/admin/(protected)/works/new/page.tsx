@@ -22,7 +22,11 @@ export default function NewWorkPage() {
   const [medium, setMedium] = useState('');
 
   const [eventName, setEventName] = useState('');
+  const [curator, setCurator] = useState('');
+  const [organizer, setOrganizer] = useState('');
+  const [supportedBy, setSupportedBy] = useState('');
   const [theme, setTheme] = useState('');
+  const [photographer, setPhotographer] = useState('');
 
   const [isPublished, setIsPublished] = useState(false);
 
@@ -252,6 +256,16 @@ export default function NewWorkPage() {
 
             eventName:
               eventName.trim() || undefined,
+            curator:
+              curator.trim() || undefined,
+
+            organizer:
+              organizer.trim() || undefined,
+
+            supportedBy:
+              supportedBy.trim() || undefined,
+            photographer:
+              photographer.trim() || undefined,
 
             theme:
               theme.trim() || undefined,
@@ -559,6 +573,73 @@ export default function NewWorkPage() {
 
               <div>
                 <label
+                  htmlFor="curator"
+                  className={labelClass}
+                >
+                  Curator
+                </label>
+
+                <input
+                  id="curator"
+                  name="curator"
+                  type="text"
+                  value={curator}
+                  onChange={(event) =>
+                    setCurator(event.target.value)
+                  }
+                  className={inputClass}
+                  placeholder="Curator name"
+                  maxLength={300}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="organizer"
+                  className={labelClass}
+                >
+                  Organizer
+                </label>
+
+                <input
+                  id="organizer"
+                  name="organizer"
+                  type="text"
+                  value={organizer}
+                  onChange={(event) =>
+                    setOrganizer(event.target.value)
+                  }
+                  className={inputClass}
+                  placeholder="Organizing institution"
+                  maxLength={500}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="supportedBy"
+                  className={labelClass}
+                >
+                  Supported by
+                </label>
+
+                <input
+                  id="supportedBy"
+                  name="supportedBy"
+                  type="text"
+                  value={supportedBy}
+                  onChange={(event) =>
+                    setSupportedBy(event.target.value)
+                  }
+                  className={inputClass}
+                  placeholder="Supporting organizations or foundations"
+                  maxLength={1000}
+                />
+              </div>
+
+
+              <div>
+                <label
                   htmlFor="theme"
                   className={labelClass}
                 >
@@ -575,6 +656,27 @@ export default function NewWorkPage() {
                   }
                   placeholder="Festival or exhibition theme"
                   className={inputClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="photographer"
+                  className={labelClass}
+                >
+                  Photographer
+                </label>
+
+                <input
+                  id="photographer"
+                  name="photographer"
+                  type="text"
+                  value={photographer}
+                  onChange={(event) =>
+                    setPhotographer(event.target.value)
+                  }
+                  className={inputClass}
+                  placeholder="Photographer name"
+                  maxLength={300}
                 />
               </div>
 

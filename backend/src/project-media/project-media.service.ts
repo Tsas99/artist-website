@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   NotFoundException,
@@ -178,7 +177,7 @@ export class ProjectMediaService {
     return media;
   }
 
-  // UPDATE MEDIA ORDER
+  // UPDATE SINGLE MEDIA ORDER
 
   async update(
     id: number,
@@ -192,6 +191,116 @@ export class ProjectMediaService {
         sortOrder: dto.sortOrder,
       },
     });
+  }
+
+  // REORDER PROJECT MEDIA
+  // Save the exact order selected in Admin.
+
+  async reorder(
+    projectId: number,
+    ids: number[],
+  ) {
+    if (
+      !Number.isInteger(projectId) ||
+      projectId < 1
+    ) {
+      throw new BadRequestException(
+        'Invalid project ID.',
+      );
+    }
+
+    if (
+      !Array.isArray(ids) ||
+      ids.some(
+        (id) =>
+          !Number.isInteger(id) || id < 1,
+      ) ||
+      new Set(ids).size !== ids.length
+    ) {
+      throw new BadRequestException(
+        'Invalid media order.',
+      );
+    }
+
+    return this.prisma.$transaction(
+      async (tx) => {
+        const project =
+          await tx.project.findUnique({
+            where: {
+              id: projectId,
+            },
+            select: {
+              id: true,
+            },
+          });
+
+        if (!project) {
+          throw new NotFoundException(
+            'Project not found.',
+          );
+        }
+
+        const existingMedia =
+          await tx.projectMedia.findMany({
+            where: {
+              projectId,
+            },
+            select: {
+              id: true,
+            },
+          });
+
+        const existingIds = new Set(
+          existingMedia.map(
+            (item) => item.id,
+          ),
+        );
+
+        // The request must contain every media
+        // item belonging to this project.
+
+        if (
+          existingMedia.length !== ids.length ||
+          ids.some(
+            (id) => !existingIds.has(id),
+          )
+        ) {
+          throw new BadRequestException(
+            'Media order must contain all media belonging to this project.',
+          );
+        }
+
+        // Update sortOrder according to
+        // the selected drag-and-drop order.
+
+        for (
+          let index = 0;
+          index < ids.length;
+          index++
+        ) {
+          await tx.projectMedia.update({
+            where: {
+              id: ids[index],
+            },
+            data: {
+              sortOrder: index,
+            },
+          });
+        }
+
+        // Return media in the newly saved order.
+
+        return tx.projectMedia.findMany({
+          where: {
+            projectId,
+          },
+          orderBy: [
+            { sortOrder: 'asc' },
+            { id: 'asc' },
+          ],
+        });
+      },
+    );
   }
 
   // DELETE MEDIA

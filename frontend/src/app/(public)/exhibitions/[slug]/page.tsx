@@ -1,8 +1,10 @@
 
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+
 import ExhibitionGallery from '@/components/ExhibitionGallery';
 import CuratorialText from '@/components/CuratorialText';
+import ExhibitionBanner from '@/components/admin/ExhibitionBanner';
 
 type ExhibitionMedia = {
     id: number;
@@ -16,17 +18,35 @@ type Exhibition = {
     id: number;
     name: string;
     slug: string;
+    exhibitionType?: string | null;
+    mediums?: string[];
+
     curatorialText: string | null;
 
     // External Link
     linkTitle: string | null;
     link: string | null;
 
+    // Exhibition Poster
     coverUrl: string | null;
+
+    // Exhibition Banner
+    bannerUrl?: string | null;
+    bannerPublicId?: string | null;
+    bannerType?: 'image' | 'video' | null;
+
+    // Banner Position
+    bannerPositionX?: number;
+    bannerPositionY?: number;
+
     venue: string | null;
+    venueUrl?: string | null;
     location: string | null;
+    supportedBy: string | null;
     startDate: string | null;
     endDate: string | null;
+    photographer: string | null;
+    soundBy?: string | null;
     isPublished: boolean;
     media: ExhibitionMedia[];
 };
@@ -39,12 +59,18 @@ const API_URL =
     process.env.NEXT_PUBLIC_API_URL ??
     'http://localhost:3001';
 
+// ==========================================
+// FETCH EXHIBITION
+// ==========================================
+
 async function getExhibition(
     slug: string,
 ): Promise<Exhibition | null> {
     const response = await fetch(
         `${API_URL}/exhibitions/slug/${encodeURIComponent(slug)}`,
-        { cache: 'no-store' },
+        {
+            cache: 'no-store',
+        },
     );
 
     if (response.status === 404) {
@@ -52,10 +78,13 @@ async function getExhibition(
     }
 
     if (!response.ok) {
-        throw new Error('Failed to fetch exhibition');
+        throw new Error(
+            'Failed to fetch exhibition',
+        );
     }
 
-    const exhibition: Exhibition = await response.json();
+    const exhibition: Exhibition =
+        await response.json();
 
     if (!exhibition.isPublished) {
         return null;
@@ -64,6 +93,10 @@ async function getExhibition(
     return exhibition;
 }
 
+// ==========================================
+// FORMAT EXHIBITION DATE
+// ==========================================
+
 function formatDateRange(
     startDate: string | null,
     endDate: string | null,
@@ -71,12 +104,15 @@ function formatDateRange(
     if (!startDate && !endDate) return '';
 
     const format = (date: string) =>
-        new Date(date).toLocaleDateString('en-US', {
-            month: 'long',
-            day: 'numeric',
-            year: 'numeric',
-            timeZone: 'UTC',
-        });
+        new Date(date).toLocaleDateString(
+            'en-US',
+            {
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric',
+                timeZone: 'UTC',
+            },
+        );
 
     if (!startDate) return format(endDate!);
     if (!endDate) return format(startDate);
@@ -89,27 +125,37 @@ function formatDateRange(
     }
 
     const sameYear =
-        start.getUTCFullYear() === end.getUTCFullYear();
+        start.getUTCFullYear() ===
+        end.getUTCFullYear();
 
     const sameMonth =
         sameYear &&
-        start.getUTCMonth() === end.getUTCMonth();
+        start.getUTCMonth() ===
+        end.getUTCMonth();
 
     if (sameMonth) {
-        const month = start.toLocaleDateString('en-US', {
-            month: 'long',
-            timeZone: 'UTC',
-        });
+        const month =
+            start.toLocaleDateString(
+                'en-US',
+                {
+                    month: 'long',
+                    timeZone: 'UTC',
+                },
+            );
 
         return `${month} ${start.getUTCDate()}–${end.getUTCDate()}, ${start.getUTCFullYear()}`;
     }
 
     if (sameYear) {
-        const startText = start.toLocaleDateString('en-US', {
-            month: 'long',
-            day: 'numeric',
-            timeZone: 'UTC',
-        });
+        const startText =
+            start.toLocaleDateString(
+                'en-US',
+                {
+                    month: 'long',
+                    day: 'numeric',
+                    timeZone: 'UTC',
+                },
+            );
 
         return `${startText} – ${format(endDate)}`;
     }
@@ -117,7 +163,13 @@ function formatDateRange(
     return `${format(startDate)} – ${format(endDate)}`;
 }
 
-function getExternalUrl(value: string | null): string | null {
+// ==========================================
+// VALIDATE EXTERNAL LINK
+// ==========================================
+
+function getExternalUrl(
+    value: string | null,
+): string | null {
     if (!value?.trim()) return null;
 
     try {
@@ -136,11 +188,17 @@ function getExternalUrl(value: string | null): string | null {
     }
 }
 
+// ==========================================
+// EXHIBITION DETAIL PAGE
+// ==========================================
+
 export default async function ExhibitionDetailPage({
     params,
 }: PageProps) {
     const { slug } = await params;
-    const exhibition = await getExhibition(slug);
+
+    const exhibition =
+        await getExhibition(slug);
 
     if (!exhibition) {
         notFound();
@@ -151,126 +209,272 @@ export default async function ExhibitionDetailPage({
         exhibition.endDate,
     );
 
-    const externalUrl = getExternalUrl(exhibition.link);
+    const externalUrl =
+        getExternalUrl(exhibition.link);
 
+    const venueUrl =
+        getExternalUrl(exhibition.venueUrl ?? null);
+    // ======================================
+    // BANNER DATA
+    // ======================================
+
+    const bannerUrl = exhibition.bannerUrl;
+
+    const bannerType = exhibition.bannerType;
+
+    const bannerPositionX =
+        exhibition.bannerPositionX ?? 50;
+
+    const bannerPositionY =
+        exhibition.bannerPositionY ?? 50;
+
+    const hasBanner = Boolean(
+        bannerUrl &&
+        (
+            bannerType === 'image' ||
+            bannerType === 'video'
+        ),
+    );
+    const hasCuratorialText = Boolean(
+        exhibition.curatorialText?.trim(),
+    );
+
+    const exhibitionCategories = [
+        exhibition.exhibitionType ?? '',
+        ...(exhibition.mediums ?? []),
+    ]
+        .map((value) => value.trim())
+        .filter(Boolean);
     return (
         <main className="min-h-screen bg-white">
-            <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
 
-                {/* Back navigation */}
-                <Link
-                    href="/exhibitions"
-                    className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-neutral-400 transition-colors hover:text-neutral-950"
+            {/* ==================================
+                FULL-WIDTH EXHIBITION BANNER
+            ================================== */}
+
+            {bannerUrl &&
+                (
+                    bannerType === 'image' ||
+                    bannerType === 'video'
+                ) && (
+                    <ExhibitionBanner
+                        url={bannerUrl}
+                        type={bannerType}
+                        exhibitionName={
+                            exhibition.name
+                        }
+                        positionX={bannerPositionX}
+                        positionY={bannerPositionY}
+                    />
+                )}
+
+            {/* ==================================
+                EXHIBITION CONTENT
+            ================================== */}
+
+            <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
+
+                {/* ==================================
+    EXHIBITION INFORMATION & TEXT
+================================== */}
+
+                <div
+                    className={`grid grid-cols-1 items-start gap-10 ${hasCuratorialText
+                        ? 'lg:grid-cols-[2fr_3fr] lg:gap-16 xl:gap-24'
+                        : ''
+                        } ${hasBanner
+                            ? 'pt-12 sm:pt-16 lg:pt-20'
+                            : 'pt-16 sm:pt-24'
+                        }`}
                 >
-                    <span aria-hidden="true">←</span>
-                    Back to Exhibitions
-                </Link>
 
-                {/* Exhibition heading */}
-                <header className="mt-12">
-                    <h1 className="font-display text-3xl leading-tight text-neutral-950 sm:text-4xl">
-                        {exhibition.name}
-                    </h1>
+                    {/* ==================================
+        LEFT — TITLE & INFORMATION
+    ================================== */}
 
-                    <div className="mt-5 space-y-1 text-sm text-neutral-600">
-                        {exhibition.venue && (
-                            <p>{exhibition.venue}</p>
+                    <header
+                        className={`min-w-0 ${hasCuratorialText
+                            ? 'text-left'
+                            : 'mx-auto max-w-5xl text-center'
+                            }`}
+                    >
+
+                        {/* EXHIBITION TYPE & ART CATEGORIES */}
+
+                        {exhibitionCategories.length > 0 && (
+                            <p className="mb-4 break-words text-[11px] font-normal uppercase leading-relaxed tracking-[0.14em] text-neutral-500 sm:mb-5 sm:text-xs">
+                                {exhibitionCategories.join(' · ')}
+                            </p>
                         )}
 
-                        {exhibition.location && (
-                            <p>{exhibition.location}</p>
-                        )}
+                        {/* EXHIBITION TITLE */}
 
-                        {dateRange && (
-                            <p>{dateRange}</p>
-                        )}
-                    </div>
-                    {/* External Link */}
-                    {externalUrl && (
-                        <section
-                            className={
-                                exhibition.curatorialText ||
-                                    exhibition.coverUrl
-                                    ? 'mt-2'
-                                    : ''
-                            }
-                        >
+                        <h1 className="font-display break-words text-4xl font-medium leading-[1.05] tracking-tight text-neutral-950 sm:text-5xl lg:text-6xl xl:text-7xl">
+                            {exhibition.name}
+                        </h1>
+
+                        {/* EXHIBITION INFORMATION */}
+
+                        <div className="space-y-1.5 mt-6 text-sm leading-6 text-neutral-600 sm:text-base">
+
+                            {/* VENUE */}
+
+                            {exhibition.venue && (
+                                <p>
+                                    {venueUrl ? (
+                                        <a
+                                            href={venueUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1.5 transition-colors hover:text-neutral-950"
+                                        >
+                                            {exhibition.venue}
+
+                                            <span
+                                                aria-hidden="true"
+                                                className="text-xs"
+                                            >
+                                                🔗
+                                            </span>
+                                        </a>
+                                    ) : (
+                                        exhibition.venue
+                                    )}
+                                </p>
+                            )}
+
+                            {/* LOCATION */}
+
+                            {exhibition.location && (
+                                <p>{exhibition.location}</p>
+                            )}
+
+                            {/* DATE */}
+
+                            {dateRange && (
+                                <p>{dateRange}</p>
+                            )}
+
+                            {/* SUPPORTED BY */}
+
+                            {exhibition.supportedBy?.trim() && (
+                                <div className=" grid grid-cols-[100px_minmax(0,1fr)] items-baseline ">
+
+                                    <p className="text-sm text-neutral-700">
+                                        Supported by
+                                    </p>
+
+                                    <p className=" whitespace-pre-line text-sm text-neutral-700">
+                                        {exhibition.supportedBy}
+                                    </p>
+
+                                </div>
+                            )}
+                            {/* SOUND BY */}
+
+                            {exhibition.soundBy?.trim() && (
+                                <div className="flex items-baseline gap-2">
+
+                                    <p className="shrink-0 text-sm text-neutral-700">
+                                        Sound by
+                                    </p>
+
+                                    <p className="min-w-0 whitespace-pre-line break-words text-sm text-neutral-700">
+                                        {exhibition.soundBy}
+                                    </p>
+
+                                </div>
+                            )}
+
+                        </div>
+
+                        {/* EXTERNAL LINK */}
+
+                        {externalUrl && (
                             <a
                                 href={externalUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 text-sm text-neutral-700 underline underline-offset-4 transition-colors hover:text-neutral-950"
+                                className=" inline-flex items-center gap-3 border-b border-neutral-300 pb-1 text-sm text-neutral-600 transition-colors hover:border-neutral-950 hover:text-neutral-950"
                             >
                                 {exhibition.linkTitle?.trim() ||
                                     'View Exhibition'}
 
-
+                                <span
+                                    aria-hidden="true"
+                                    className="text-xs"
+                                >
+                                    🔗
+                                </span>
                             </a>
-                        </section>
-                    )}
-                </header>
+                        )}
 
-                {/* Cover, Curatorial Text, Link and Gallery */}
-                <div className="mt-8 flex flex-col">
+                    </header>
 
-                    {/* Cover / Poster */}
-                    {exhibition.coverUrl && (
-                        <section>
-                            <img
-                                src={exhibition.coverUrl}
-                                alt={`${exhibition.name} exhibition poster`}
-                                className="block h-auto max-h-[480px] w-auto max-w-full object-contain"
-                            />
-                        </section>
-                    )}
+                    {/* ==================================
+        RIGHT — CURATORIAL TEXT
+    ================================== */}
 
-                    {/* Curatorial Text */}
-                    {exhibition.curatorialText && (
-                        <section
-                            style={{
-                                marginTop: exhibition.coverUrl
-                                    ? '48px'
-                                    : '0px',
-                            }}
-                        >
+                    {hasCuratorialText && exhibition.curatorialText && (
+                        <section className="min-w-0 w-full">
+
                             <CuratorialText
                                 text={exhibition.curatorialText}
                             />
-                        </section>
-                    )}
 
-
-
-                    {/* Exhibition Gallery */}
-                    {exhibition.media?.length > 0 && (
-                        <section
-                            style={{
-                                marginTop:
-                                    exhibition.curatorialText ||
-                                        externalUrl
-                                        ? '56px'
-                                        : '48px',
-                            }}
-                        >
-                            <ExhibitionGallery
-                                media={exhibition.media}
-                                exhibitionName={exhibition.name}
-                            />
                         </section>
                     )}
 
                 </div>
 
-                {/* Footer navigation */}
-                <div className="mt-20 border-t border-neutral-200 pt-8">
+                {/* ==================================
+                    EXHIBITION GALLERY
+                ================================== */}
+
+                {exhibition.media?.length > 0 && (
+                    <section className="mt-16 sm:mt-20">
+
+                        <ExhibitionGallery
+                            media={exhibition.media}
+                            exhibitionName={
+                                exhibition.name
+                            }
+                        />
+
+                    </section>
+                )}
+
+                {/* PHOTOGRAPHER */}
+
+                {exhibition.photographer && (
+                    <div className="mt-6">
+
+                        <p className="text-xs text-neutral-500">
+                            Photography by{' '}
+
+                            <span className="text-neutral-700">
+                                {exhibition.photographer}
+                            </span>
+                        </p>
+
+                    </div>
+                )}
+
+                {/* FOOTER NAVIGATION */}
+
+                <div className="mt-20 border-t border-neutral-200 pb-12 pt-8">
+
                     <Link
                         href="/exhibitions"
                         className="text-xs uppercase tracking-[0.12em] text-neutral-400 transition-colors hover:text-neutral-950"
                     >
                         ← Back to Exhibitions
                     </Link>
+
                 </div>
+
             </div>
+
         </main>
     );
 }

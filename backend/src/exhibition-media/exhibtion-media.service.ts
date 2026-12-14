@@ -1,3 +1,4 @@
+
 import {
   BadRequestException,
   Injectable,
@@ -6,6 +7,7 @@ import {
 } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
+
 import {
   UploadService,
   type UploadedMediaFile,
@@ -18,15 +20,22 @@ export class ExhibitionMediaService {
     private readonly uploadService: UploadService,
   ) {}
 
-  // Upload image/video and save to database.
+  // ==========================================
+  // UPLOAD AND CREATE GALLERY MEDIA
+  // ==========================================
+
   async uploadAndCreate(
     exhibitionId: number,
     file?: UploadedMediaFile,
   ) {
     const exhibition =
       await this.prisma.exhibition.findUnique({
-        where: { id: exhibitionId },
-        select: { id: true },
+        where: {
+          id: exhibitionId,
+        },
+        select: {
+          id: true,
+        },
       });
 
     if (!exhibition) {
@@ -41,18 +50,26 @@ export class ExhibitionMediaService {
       );
     }
 
+    // Upload to Cloudinary.
+
     const uploaded =
       await this.uploadService.uploadMedia(file);
+
+    // Save media to PostgreSQL.
 
     try {
       const lastMedia =
         await this.prisma.exhibitionMedia.findFirst({
-          where: { exhibitionId },
+          where: {
+            exhibitionId,
+          },
           orderBy: [
             { sortOrder: 'desc' },
             { id: 'desc' },
           ],
-          select: { sortOrder: true },
+          select: {
+            sortOrder: true,
+          },
         });
 
       return await this.prisma.exhibitionMedia.create({
@@ -71,31 +88,13 @@ export class ExhibitionMediaService {
         databaseError,
       );
 
-      try {
-        const cleanupResult =
-          await this.uploadService.deleteMedia(
-            uploaded.publicId,
-            uploaded.type,
-          );
+      // Clean up the uploaded asset only
+      // when no database reference remains.
 
-        if (
-          cleanupResult?.result !== 'ok' &&
-          cleanupResult?.result !== 'not found'
-        ) {
-          console.error(
-            'Cloudinary cleanup returned an unexpected result:',
-            cleanupResult,
-          );
-        }
-      } catch (cleanupError) {
-        console.error(
-          'Cloudinary cleanup failed:',
-          {
-            publicId: uploaded.publicId,
-            cleanupError,
-          },
-        );
-      }
+      await this.uploadService.deleteMediaIfUnused(
+        uploaded.publicId,
+        uploaded.type,
+      );
 
       throw new InternalServerErrorException(
         'Exhibition media could not be saved.',
@@ -103,7 +102,10 @@ export class ExhibitionMediaService {
     }
   }
 
-  // Get all gallery media.
+  // ==========================================
+  // GET ALL GALLERY MEDIA
+  // ==========================================
+
   findAll() {
     return this.prisma.exhibitionMedia.findMany({
       orderBy: [
@@ -113,10 +115,15 @@ export class ExhibitionMediaService {
     });
   }
 
-  // Get gallery media for one exhibition.
+  // ==========================================
+  // GET MEDIA BY EXHIBITION
+  // ==========================================
+
   findByExhibition(exhibitionId: number) {
     return this.prisma.exhibitionMedia.findMany({
-      where: { exhibitionId },
+      where: {
+        exhibitionId,
+      },
       orderBy: [
         { sortOrder: 'asc' },
         { id: 'asc' },
@@ -124,10 +131,16 @@ export class ExhibitionMediaService {
     });
   }
 
+  // ==========================================
+  // GET SINGLE MEDIA
+  // ==========================================
+
   async findOne(id: number) {
     const media =
       await this.prisma.exhibitionMedia.findUnique({
-        where: { id },
+        where: {
+          id,
+        },
       });
 
     if (!media) {
@@ -139,23 +152,37 @@ export class ExhibitionMediaService {
     return media;
   }
 
-  // Update gallery order.
+  // ==========================================
+  // UPDATE GALLERY SORT ORDER
+  // ==========================================
+
   async updateSortOrder(
     id: number,
     sortOrder: number,
   ) {
     return this.prisma.exhibitionMedia.update({
-      where: { id },
-      data: { sortOrder },
+      where: {
+        id,
+      },
+      data: {
+        sortOrder,
+      },
     });
   }
 
-  // Delete image/video and protect exhibition cover.
+  // ==========================================
+  // REMOVE GALLERY MEDIA
+  // ==========================================
+
   async remove(id: number) {
     const media =
       await this.prisma.exhibitionMedia.findUnique({
-        where: { id },
-        include: { exhibition: true },
+        where: {
+          id,
+        },
+        include: {
+          exhibition: true,
+        },
       });
 
     if (!media) {
@@ -163,6 +190,9 @@ export class ExhibitionMediaService {
         'Exhibition media not found.',
       );
     }
+
+    // Check whether this gallery image is
+    // also used as the exhibition poster.
 
     const isCover =
       media.type === 'image' &&
@@ -172,43 +202,30 @@ export class ExhibitionMediaService {
         media.exhibition.coverUrl === media.url
       );
 
-    let replacementCover: {
-      url: string;
-      publicId: string;
-    } | null = null;
+    // Update database references first.
 
-    if (isCover) {
-      replacementCover =
-        await this.prisma.exhibitionMedia.findFirst({
-          where: {
-            exhibitionId: media.exhibitionId,
-            id: { not: media.id },
-            type: 'image',
-          },
-          orderBy: [
-            { sortOrder: 'asc' },
-            { id: 'asc' },
-          ],
-          select: {
-            url: true,
-            publicId: true,
-          },
-        });
-    }
-
-    if (
-      media.type === 'image' ||
-      media.type === 'video'
-    ) {
-      await this.uploadService.deleteMedia(
-        media.publicId,
-        media.type,
-      );
-    }
-
-    return this.prisma.$transaction(
-      async (tx) => {
+    const deletedMedia =
+      await this.prisma.$transaction(async (tx) => {
         if (isCover) {
+          const replacementCover =
+            await tx.exhibitionMedia.findFirst({
+              where: {
+                exhibitionId: media.exhibitionId,
+                id: {
+                  not: media.id,
+                },
+                type: 'image',
+              },
+              orderBy: [
+                { sortOrder: 'asc' },
+                { id: 'asc' },
+              ],
+              select: {
+                url: true,
+                publicId: true,
+              },
+            });
+
           await tx.exhibition.update({
             where: {
               id: media.exhibitionId,
@@ -216,6 +233,7 @@ export class ExhibitionMediaService {
             data: {
               coverUrl:
                 replacementCover?.url ?? null,
+
               coverPublicId:
                 replacementCover?.publicId ?? null,
             },
@@ -223,9 +241,28 @@ export class ExhibitionMediaService {
         }
 
         return tx.exhibitionMedia.delete({
-          where: { id },
+          where: {
+            id,
+          },
         });
-      },
-    );
+      });
+
+    // Delete the Cloudinary asset only
+    // when no database reference remains.
+
+    if (
+      media.publicId &&
+      (
+        media.type === 'image' ||
+        media.type === 'video'
+      )
+    ) {
+      await this.uploadService.deleteMediaIfUnused(
+        media.publicId,
+        media.type,
+      );
+    }
+
+    return deletedMedia;
   }
 }

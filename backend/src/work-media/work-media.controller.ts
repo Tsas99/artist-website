@@ -24,6 +24,7 @@ import {
 import type {
   UploadedMediaFile,
 } from '../upload/upload.service';
+import { ReorderWorkMediaDto } from './dto/reorder-work-media.dto';
 
 @Controller('work-media')
 @UseGuards(JwtAuthGuard)
@@ -91,6 +92,17 @@ uploadAndCreate(
     @Param('id', ParseIntPipe) id: number,
   ) {
     return this.workMediaService.findOne(id);
+  }
+
+    @Patch('work/:workId/reorder')
+  reorder(
+    @Param('workId', ParseIntPipe) workId: number,
+    @Body() dto: ReorderWorkMediaDto,
+  ) {
+    return this.workMediaService.reorder(
+      workId,
+      dto.ids,
+    );
   }
 
   @Patch(':id')

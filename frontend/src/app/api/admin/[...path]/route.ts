@@ -1,5 +1,4 @@
 import { cookies } from 'next/headers';
-import { unauthorized } from 'next/navigation';
 import { NextResponse } from 'next/server';
 
 const API_URL =

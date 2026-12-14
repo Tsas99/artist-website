@@ -20,6 +20,25 @@ import type {
     UploadedPressImage,
 } from './types';
 
+import {
+    DndContext,
+    closestCenter,
+    PointerSensor,
+    KeyboardSensor,
+    useSensor,
+    useSensors,
+    type DragEndEvent,
+} from '@dnd-kit/core';
+
+import {
+    SortableContext,
+    sortableKeyboardCoordinates,
+    rectSortingStrategy,
+    arrayMove,
+} from '@dnd-kit/sortable';
+
+import SortablePressImage from './SortablePressImage';
+
 type PressEditFormProps = {
     press: PressEntry;
 };
@@ -58,7 +77,13 @@ export default function PressEditForm({
         );
 
     const [existingMedia, setExistingMedia] =
-        useState<PressMedia[]>(press.media ?? []);
+        useState<PressMedia[]>(() =>
+            [...(press.media ?? [])].sort(
+                (a, b) =>
+                    a.sortOrder - b.sortOrder ||
+                    a.id - b.id,
+            ),
+        );
 
     const [newImages, setNewImages] =
         useState<UploadedPressImage[]>([]);
@@ -88,6 +113,50 @@ export default function PressEditForm({
     // Prevent duplicate Save requests.
     const savingRef = useRef(false);
 
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 8,
+            },
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        }),
+    );
+
+    function handleExistingDragEnd(
+        event: DragEndEvent,
+    ) {
+        const { active, over } = event;
+
+        if (
+            busy ||
+            !over ||
+            active.id === over.id
+        ) {
+            return;
+        }
+
+        setExistingMedia((current) => {
+            const oldIndex = current.findIndex(
+                (media) => media.id === active.id,
+            );
+
+            const newIndex = current.findIndex(
+                (media) => media.id === over.id,
+            );
+
+            if (oldIndex === -1 || newIndex === -1) {
+                return current;
+            }
+
+            return arrayMove(
+                current,
+                oldIndex,
+                newIndex,
+            );
+        });
+    }
     function updateForm<
         K extends keyof PressFormData,
     >(
@@ -218,7 +287,13 @@ export default function PressEditForm({
                 throw new Error(message);
             }
 
-            // 2. Attach newly uploaded images.
+            // 2. Collect existing media IDs
+            // in the current drag-and-drop order.
+            const orderedMediaIds = existingMedia.map(
+                (media) => media.id,
+            );
+
+            // 3. Attach newly uploaded images.
             for (
                 let index = 0;
                 index < newImages.length;
@@ -231,30 +306,31 @@ export default function PressEditForm({
                     {
                         method: 'POST',
                         headers: {
-                            'Content-Type':
-                                'application/json',
+                            'Content-Type': 'application/json',
                         },
                         body: JSON.stringify({
                             url: image.url,
                             publicId: image.publicId,
                             pressId: press.id,
                             sortOrder:
-                                (press.media?.length ?? 0) +
-                                index,
+                                existingMedia.length + index,
                         }),
                     },
                 );
 
                 if (!mediaResponse.ok) {
                     throw new Error(
-                        'Press fields were updated, but some new images could not be saved. Please check the entry before retrying.',
+                        'Press fields were updated, but some new images could not be saved. Please reload the entry before retrying.',
                     );
                 }
+
+                const createdMedia: PressMedia =
+                    await mediaResponse.json();
+
+                orderedMediaIds.push(createdMedia.id);
             }
 
-            // 3. Remove existing media selected
-            // for deletion only after saving
-            // the Press fields and new images.
+            // 4. Remove selected existing images.
             for (const mediaId of removedMediaIds) {
                 const deleteResponse = await adminFetch(
                     `/api/admin/press-media/${mediaId}`,
@@ -265,9 +341,29 @@ export default function PressEditForm({
 
                 if (!deleteResponse.ok) {
                     throw new Error(
-                        'Press was updated, but some existing images could not be removed.',
+                        'Press was updated, but some images could not be removed. Please reload before retrying.',
                     );
                 }
+            }
+
+            // 5. Save the final image order.
+            const reorderResponse = await adminFetch(
+                `/api/admin/press-media/press/${press.id}/reorder`,
+                {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ids: orderedMediaIds,
+                    }),
+                },
+            );
+
+            if (!reorderResponse.ok) {
+                throw new Error(
+                    'Press was updated, but the image order could not be saved. Please reload before retrying.',
+                );
             }
 
             // Old cover is deliberately NOT deleted
@@ -436,43 +532,48 @@ export default function PressEditForm({
                     Existing Images
                 </h2>
 
+                <p className="mt-1 text-xs text-neutral-400">
+                    Drag images to change their order.
+                    Changes are applied when you save.
+                </p>
+
                 {existingMedia.length === 0 ? (
                     <p className="mt-3 text-sm text-neutral-400">
                         No existing images.
                     </p>
                 ) : (
-                    <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                        {existingMedia.map(
-                            (media, index) => (
-                                <div key={media.id}>
-                                    <img
-                                        src={media.url}
-                                        alt=""
-                                        className="h-auto w-full"
-                                    />
-
-                                    <div className="mt-2 flex items-center justify-between gap-3">
-                                        <span className="text-xs text-neutral-400">
-                                            {index + 1}
-                                        </span>
-
-                                        <button
-                                            type="button"
+                    <DndContext
+                        id={`press-existing-${press.id}`}
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleExistingDragEnd}
+                    >
+                        <SortableContext
+                            items={existingMedia.map(
+                                (media) => media.id,
+                            )}
+                            strategy={rectSortingStrategy}
+                        >
+                            <div className="mt-5 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                                {existingMedia.map(
+                                    (media, index) => (
+                                        <SortablePressImage
+                                            key={media.id}
+                                            id={media.id}
+                                            url={media.url}
+                                            index={index}
                                             disabled={busy}
-                                            onClick={() =>
+                                            onRemove={() =>
                                                 handleRemoveExistingMedia(
                                                     media,
                                                 )
                                             }
-                                            className="text-xs text-red-600 transition hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-50"
-                                        >
-                                            Remove
-                                        </button>
-                                    </div>
-                                </div>
-                            ),
-                        )}
-                    </div>
+                                        />
+                                    ),
+                                )}
+                            </div>
+                        </SortableContext>
+                    </DndContext>
                 )}
             </div>
 
@@ -482,6 +583,7 @@ export default function PressEditForm({
                     onChange={setNewImages}
                     onUploaded={registerUploadedAsset}
                     onUploadingChange={setImagesUploading}
+                    disabled={busy}
                 />
             </div>
 

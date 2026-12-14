@@ -48,7 +48,12 @@ export type WorkMinAggregateOutputType = {
   material: string | null
   dimensions: string | null
   eventName: string | null
+  curator: string | null
+  organizer: string | null
+  supportedBy: string | null
   theme: string | null
+  soundBy: string | null
+  photographer: string | null
   isPublished: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -67,7 +72,12 @@ export type WorkMaxAggregateOutputType = {
   material: string | null
   dimensions: string | null
   eventName: string | null
+  curator: string | null
+  organizer: string | null
+  supportedBy: string | null
   theme: string | null
+  soundBy: string | null
+  photographer: string | null
   isPublished: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -88,7 +98,12 @@ export type WorkCountAggregateOutputType = {
   dimensions: number
   mediums: number
   eventName: number
+  curator: number
+  organizer: number
+  supportedBy: number
   theme: number
+  soundBy: number
+  photographer: number
   isPublished: number
   sortOrder: number
   createdAt: number
@@ -119,7 +134,12 @@ export type WorkMinAggregateInputType = {
   material?: true
   dimensions?: true
   eventName?: true
+  curator?: true
+  organizer?: true
+  supportedBy?: true
   theme?: true
+  soundBy?: true
+  photographer?: true
   isPublished?: true
   sortOrder?: true
   createdAt?: true
@@ -138,7 +158,12 @@ export type WorkMaxAggregateInputType = {
   material?: true
   dimensions?: true
   eventName?: true
+  curator?: true
+  organizer?: true
+  supportedBy?: true
   theme?: true
+  soundBy?: true
+  photographer?: true
   isPublished?: true
   sortOrder?: true
   createdAt?: true
@@ -159,7 +184,12 @@ export type WorkCountAggregateInputType = {
   dimensions?: true
   mediums?: true
   eventName?: true
+  curator?: true
+  organizer?: true
+  supportedBy?: true
   theme?: true
+  soundBy?: true
+  photographer?: true
   isPublished?: true
   sortOrder?: true
   createdAt?: true
@@ -267,7 +297,12 @@ export type WorkGroupByOutputType = {
   dimensions: string | null
   mediums: string[]
   eventName: string | null
+  curator: string | null
+  organizer: string | null
+  supportedBy: string | null
   theme: string | null
+  soundBy: string | null
+  photographer: string | null
   isPublished: boolean
   sortOrder: number
   createdAt: Date
@@ -311,7 +346,12 @@ export type WorkWhereInput = {
   dimensions?: Prisma.StringNullableFilter<"Work"> | string | null
   mediums?: Prisma.StringNullableListFilter<"Work">
   eventName?: Prisma.StringNullableFilter<"Work"> | string | null
+  curator?: Prisma.StringNullableFilter<"Work"> | string | null
+  organizer?: Prisma.StringNullableFilter<"Work"> | string | null
+  supportedBy?: Prisma.StringNullableFilter<"Work"> | string | null
   theme?: Prisma.StringNullableFilter<"Work"> | string | null
+  soundBy?: Prisma.StringNullableFilter<"Work"> | string | null
+  photographer?: Prisma.StringNullableFilter<"Work"> | string | null
   isPublished?: Prisma.BoolFilter<"Work"> | boolean
   sortOrder?: Prisma.IntFilter<"Work"> | number
   createdAt?: Prisma.DateTimeFilter<"Work"> | Date | string
@@ -334,7 +374,12 @@ export type WorkOrderByWithRelationInput = {
   dimensions?: Prisma.SortOrderInput | Prisma.SortOrder
   mediums?: Prisma.SortOrder
   eventName?: Prisma.SortOrderInput | Prisma.SortOrder
+  curator?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizer?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   theme?: Prisma.SortOrderInput | Prisma.SortOrder
+  soundBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  photographer?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -360,7 +405,12 @@ export type WorkWhereUniqueInput = Prisma.AtLeast<{
   dimensions?: Prisma.StringNullableFilter<"Work"> | string | null
   mediums?: Prisma.StringNullableListFilter<"Work">
   eventName?: Prisma.StringNullableFilter<"Work"> | string | null
+  curator?: Prisma.StringNullableFilter<"Work"> | string | null
+  organizer?: Prisma.StringNullableFilter<"Work"> | string | null
+  supportedBy?: Prisma.StringNullableFilter<"Work"> | string | null
   theme?: Prisma.StringNullableFilter<"Work"> | string | null
+  soundBy?: Prisma.StringNullableFilter<"Work"> | string | null
+  photographer?: Prisma.StringNullableFilter<"Work"> | string | null
   isPublished?: Prisma.BoolFilter<"Work"> | boolean
   sortOrder?: Prisma.IntFilter<"Work"> | number
   createdAt?: Prisma.DateTimeFilter<"Work"> | Date | string
@@ -383,7 +433,12 @@ export type WorkOrderByWithAggregationInput = {
   dimensions?: Prisma.SortOrderInput | Prisma.SortOrder
   mediums?: Prisma.SortOrder
   eventName?: Prisma.SortOrderInput | Prisma.SortOrder
+  curator?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizer?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   theme?: Prisma.SortOrderInput | Prisma.SortOrder
+  soundBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  photographer?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -412,7 +467,12 @@ export type WorkScalarWhereWithAggregatesInput = {
   dimensions?: Prisma.StringNullableWithAggregatesFilter<"Work"> | string | null
   mediums?: Prisma.StringNullableListFilter<"Work">
   eventName?: Prisma.StringNullableWithAggregatesFilter<"Work"> | string | null
+  curator?: Prisma.StringNullableWithAggregatesFilter<"Work"> | string | null
+  organizer?: Prisma.StringNullableWithAggregatesFilter<"Work"> | string | null
+  supportedBy?: Prisma.StringNullableWithAggregatesFilter<"Work"> | string | null
   theme?: Prisma.StringNullableWithAggregatesFilter<"Work"> | string | null
+  soundBy?: Prisma.StringNullableWithAggregatesFilter<"Work"> | string | null
+  photographer?: Prisma.StringNullableWithAggregatesFilter<"Work"> | string | null
   isPublished?: Prisma.BoolWithAggregatesFilter<"Work"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"Work"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Work"> | Date | string
@@ -432,7 +492,12 @@ export type WorkCreateInput = {
   dimensions?: string | null
   mediums?: Prisma.WorkCreatemediumsInput | string[]
   eventName?: string | null
+  curator?: string | null
+  organizer?: string | null
+  supportedBy?: string | null
   theme?: string | null
+  soundBy?: string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -455,7 +520,12 @@ export type WorkUncheckedCreateInput = {
   dimensions?: string | null
   mediums?: Prisma.WorkCreatemediumsInput | string[]
   eventName?: string | null
+  curator?: string | null
+  organizer?: string | null
+  supportedBy?: string | null
   theme?: string | null
+  soundBy?: string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -477,7 +547,12 @@ export type WorkUpdateInput = {
   dimensions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediums?: Prisma.WorkUpdatemediumsInput | string[]
   eventName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -500,7 +575,12 @@ export type WorkUncheckedUpdateInput = {
   dimensions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediums?: Prisma.WorkUpdatemediumsInput | string[]
   eventName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -523,7 +603,12 @@ export type WorkCreateManyInput = {
   dimensions?: string | null
   mediums?: Prisma.WorkCreatemediumsInput | string[]
   eventName?: string | null
+  curator?: string | null
+  organizer?: string | null
+  supportedBy?: string | null
   theme?: string | null
+  soundBy?: string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -543,7 +628,12 @@ export type WorkUpdateManyMutationInput = {
   dimensions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediums?: Prisma.WorkUpdatemediumsInput | string[]
   eventName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -564,7 +654,12 @@ export type WorkUncheckedUpdateManyInput = {
   dimensions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediums?: Prisma.WorkUpdatemediumsInput | string[]
   eventName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -593,7 +688,12 @@ export type WorkCountOrderByAggregateInput = {
   dimensions?: Prisma.SortOrder
   mediums?: Prisma.SortOrder
   eventName?: Prisma.SortOrder
+  curator?: Prisma.SortOrder
+  organizer?: Prisma.SortOrder
+  supportedBy?: Prisma.SortOrder
   theme?: Prisma.SortOrder
+  soundBy?: Prisma.SortOrder
+  photographer?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -617,7 +717,12 @@ export type WorkMaxOrderByAggregateInput = {
   material?: Prisma.SortOrder
   dimensions?: Prisma.SortOrder
   eventName?: Prisma.SortOrder
+  curator?: Prisma.SortOrder
+  organizer?: Prisma.SortOrder
+  supportedBy?: Prisma.SortOrder
   theme?: Prisma.SortOrder
+  soundBy?: Prisma.SortOrder
+  photographer?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -636,7 +741,12 @@ export type WorkMinOrderByAggregateInput = {
   material?: Prisma.SortOrder
   dimensions?: Prisma.SortOrder
   eventName?: Prisma.SortOrder
+  curator?: Prisma.SortOrder
+  organizer?: Prisma.SortOrder
+  supportedBy?: Prisma.SortOrder
   theme?: Prisma.SortOrder
+  soundBy?: Prisma.SortOrder
+  photographer?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -716,7 +826,12 @@ export type WorkCreateWithoutMediaInput = {
   dimensions?: string | null
   mediums?: Prisma.WorkCreatemediumsInput | string[]
   eventName?: string | null
+  curator?: string | null
+  organizer?: string | null
+  supportedBy?: string | null
   theme?: string | null
+  soundBy?: string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -738,7 +853,12 @@ export type WorkUncheckedCreateWithoutMediaInput = {
   dimensions?: string | null
   mediums?: Prisma.WorkCreatemediumsInput | string[]
   eventName?: string | null
+  curator?: string | null
+  organizer?: string | null
+  supportedBy?: string | null
   theme?: string | null
+  soundBy?: string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -775,7 +895,12 @@ export type WorkUpdateWithoutMediaInput = {
   dimensions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediums?: Prisma.WorkUpdatemediumsInput | string[]
   eventName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -797,7 +922,12 @@ export type WorkUncheckedUpdateWithoutMediaInput = {
   dimensions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediums?: Prisma.WorkUpdatemediumsInput | string[]
   eventName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -818,7 +948,12 @@ export type WorkCreateWithoutLinksInput = {
   dimensions?: string | null
   mediums?: Prisma.WorkCreatemediumsInput | string[]
   eventName?: string | null
+  curator?: string | null
+  organizer?: string | null
+  supportedBy?: string | null
   theme?: string | null
+  soundBy?: string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -840,7 +975,12 @@ export type WorkUncheckedCreateWithoutLinksInput = {
   dimensions?: string | null
   mediums?: Prisma.WorkCreatemediumsInput | string[]
   eventName?: string | null
+  curator?: string | null
+  organizer?: string | null
+  supportedBy?: string | null
   theme?: string | null
+  soundBy?: string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -877,7 +1017,12 @@ export type WorkUpdateWithoutLinksInput = {
   dimensions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediums?: Prisma.WorkUpdatemediumsInput | string[]
   eventName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -899,7 +1044,12 @@ export type WorkUncheckedUpdateWithoutLinksInput = {
   dimensions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediums?: Prisma.WorkUpdatemediumsInput | string[]
   eventName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -961,7 +1111,12 @@ export type WorkSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   dimensions?: boolean
   mediums?: boolean
   eventName?: boolean
+  curator?: boolean
+  organizer?: boolean
+  supportedBy?: boolean
   theme?: boolean
+  soundBy?: boolean
+  photographer?: boolean
   isPublished?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -985,7 +1140,12 @@ export type WorkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   dimensions?: boolean
   mediums?: boolean
   eventName?: boolean
+  curator?: boolean
+  organizer?: boolean
+  supportedBy?: boolean
   theme?: boolean
+  soundBy?: boolean
+  photographer?: boolean
   isPublished?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1006,7 +1166,12 @@ export type WorkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   dimensions?: boolean
   mediums?: boolean
   eventName?: boolean
+  curator?: boolean
+  organizer?: boolean
+  supportedBy?: boolean
   theme?: boolean
+  soundBy?: boolean
+  photographer?: boolean
   isPublished?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1027,14 +1192,19 @@ export type WorkSelectScalar = {
   dimensions?: boolean
   mediums?: boolean
   eventName?: boolean
+  curator?: boolean
+  organizer?: boolean
+  supportedBy?: boolean
   theme?: boolean
+  soundBy?: boolean
+  photographer?: boolean
   isPublished?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WorkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "description" | "imageUrl" | "imagePublicId" | "imageUrls" | "place" | "year" | "material" | "dimensions" | "mediums" | "eventName" | "theme" | "isPublished" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["work"]>
+export type WorkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "description" | "imageUrl" | "imagePublicId" | "imageUrls" | "place" | "year" | "material" | "dimensions" | "mediums" | "eventName" | "curator" | "organizer" | "supportedBy" | "theme" | "soundBy" | "photographer" | "isPublished" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["work"]>
 export type WorkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   media?: boolean | Prisma.Work$mediaArgs<ExtArgs>
   links?: boolean | Prisma.Work$linksArgs<ExtArgs>
@@ -1063,7 +1233,12 @@ export type $WorkPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     dimensions: string | null
     mediums: string[]
     eventName: string | null
+    curator: string | null
+    organizer: string | null
+    supportedBy: string | null
     theme: string | null
+    soundBy: string | null
+    photographer: string | null
     isPublished: boolean
     sortOrder: number
     createdAt: Date
@@ -1506,7 +1681,12 @@ export interface WorkFieldRefs {
   readonly dimensions: Prisma.FieldRef<"Work", 'String'>
   readonly mediums: Prisma.FieldRef<"Work", 'String[]'>
   readonly eventName: Prisma.FieldRef<"Work", 'String'>
+  readonly curator: Prisma.FieldRef<"Work", 'String'>
+  readonly organizer: Prisma.FieldRef<"Work", 'String'>
+  readonly supportedBy: Prisma.FieldRef<"Work", 'String'>
   readonly theme: Prisma.FieldRef<"Work", 'String'>
+  readonly soundBy: Prisma.FieldRef<"Work", 'String'>
+  readonly photographer: Prisma.FieldRef<"Work", 'String'>
   readonly isPublished: Prisma.FieldRef<"Work", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"Work", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Work", 'DateTime'>

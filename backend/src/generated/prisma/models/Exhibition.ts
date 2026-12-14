@@ -28,11 +28,15 @@ export type AggregateExhibition = {
 
 export type ExhibitionAvgAggregateOutputType = {
   id: number | null
+  bannerPositionX: number | null
+  bannerPositionY: number | null
   sortOrder: number | null
 }
 
 export type ExhibitionSumAggregateOutputType = {
   id: number | null
+  bannerPositionX: number | null
+  bannerPositionY: number | null
   sortOrder: number | null
 }
 
@@ -40,15 +44,26 @@ export type ExhibitionMinAggregateOutputType = {
   id: number | null
   name: string | null
   slug: string | null
+  exhibitionType: string | null
+  curator: string | null
+  supportedBy: string | null
   curatorialText: string | null
   linkTitle: string | null
   link: string | null
   coverUrl: string | null
   coverPublicId: string | null
+  bannerUrl: string | null
+  bannerPublicId: string | null
+  bannerType: string | null
+  bannerPositionX: number | null
+  bannerPositionY: number | null
   venue: string | null
+  soundBy: string | null
+  venueUrl: string | null
   location: string | null
   startDate: Date | null
   endDate: Date | null
+  photographer: string | null
   isPublished: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -59,15 +74,26 @@ export type ExhibitionMaxAggregateOutputType = {
   id: number | null
   name: string | null
   slug: string | null
+  exhibitionType: string | null
+  curator: string | null
+  supportedBy: string | null
   curatorialText: string | null
   linkTitle: string | null
   link: string | null
   coverUrl: string | null
   coverPublicId: string | null
+  bannerUrl: string | null
+  bannerPublicId: string | null
+  bannerType: string | null
+  bannerPositionX: number | null
+  bannerPositionY: number | null
   venue: string | null
+  soundBy: string | null
+  venueUrl: string | null
   location: string | null
   startDate: Date | null
   endDate: Date | null
+  photographer: string | null
   isPublished: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -78,15 +104,27 @@ export type ExhibitionCountAggregateOutputType = {
   id: number
   name: number
   slug: number
+  exhibitionType: number
+  mediums: number
+  curator: number
+  supportedBy: number
   curatorialText: number
   linkTitle: number
   link: number
   coverUrl: number
   coverPublicId: number
+  bannerUrl: number
+  bannerPublicId: number
+  bannerType: number
+  bannerPositionX: number
+  bannerPositionY: number
   venue: number
+  soundBy: number
+  venueUrl: number
   location: number
   startDate: number
   endDate: number
+  photographer: number
   isPublished: number
   sortOrder: number
   createdAt: number
@@ -97,11 +135,15 @@ export type ExhibitionCountAggregateOutputType = {
 
 export type ExhibitionAvgAggregateInputType = {
   id?: true
+  bannerPositionX?: true
+  bannerPositionY?: true
   sortOrder?: true
 }
 
 export type ExhibitionSumAggregateInputType = {
   id?: true
+  bannerPositionX?: true
+  bannerPositionY?: true
   sortOrder?: true
 }
 
@@ -109,15 +151,26 @@ export type ExhibitionMinAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  exhibitionType?: true
+  curator?: true
+  supportedBy?: true
   curatorialText?: true
   linkTitle?: true
   link?: true
   coverUrl?: true
   coverPublicId?: true
+  bannerUrl?: true
+  bannerPublicId?: true
+  bannerType?: true
+  bannerPositionX?: true
+  bannerPositionY?: true
   venue?: true
+  soundBy?: true
+  venueUrl?: true
   location?: true
   startDate?: true
   endDate?: true
+  photographer?: true
   isPublished?: true
   sortOrder?: true
   createdAt?: true
@@ -128,15 +181,26 @@ export type ExhibitionMaxAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  exhibitionType?: true
+  curator?: true
+  supportedBy?: true
   curatorialText?: true
   linkTitle?: true
   link?: true
   coverUrl?: true
   coverPublicId?: true
+  bannerUrl?: true
+  bannerPublicId?: true
+  bannerType?: true
+  bannerPositionX?: true
+  bannerPositionY?: true
   venue?: true
+  soundBy?: true
+  venueUrl?: true
   location?: true
   startDate?: true
   endDate?: true
+  photographer?: true
   isPublished?: true
   sortOrder?: true
   createdAt?: true
@@ -147,15 +211,27 @@ export type ExhibitionCountAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  exhibitionType?: true
+  mediums?: true
+  curator?: true
+  supportedBy?: true
   curatorialText?: true
   linkTitle?: true
   link?: true
   coverUrl?: true
   coverPublicId?: true
+  bannerUrl?: true
+  bannerPublicId?: true
+  bannerType?: true
+  bannerPositionX?: true
+  bannerPositionY?: true
   venue?: true
+  soundBy?: true
+  venueUrl?: true
   location?: true
   startDate?: true
   endDate?: true
+  photographer?: true
   isPublished?: true
   sortOrder?: true
   createdAt?: true
@@ -253,15 +329,27 @@ export type ExhibitionGroupByOutputType = {
   id: number
   name: string
   slug: string
+  exhibitionType: string | null
+  mediums: string[]
+  curator: string | null
+  supportedBy: string | null
   curatorialText: string | null
   linkTitle: string | null
   link: string | null
   coverUrl: string | null
   coverPublicId: string | null
+  bannerUrl: string | null
+  bannerPublicId: string | null
+  bannerType: string | null
+  bannerPositionX: number
+  bannerPositionY: number
   venue: string | null
+  soundBy: string | null
+  venueUrl: string | null
   location: string | null
   startDate: Date | null
   endDate: Date | null
+  photographer: string | null
   isPublished: boolean
   sortOrder: number
   createdAt: Date
@@ -295,15 +383,27 @@ export type ExhibitionWhereInput = {
   id?: Prisma.IntFilter<"Exhibition"> | number
   name?: Prisma.StringFilter<"Exhibition"> | string
   slug?: Prisma.StringFilter<"Exhibition"> | string
+  exhibitionType?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  mediums?: Prisma.StringNullableListFilter<"Exhibition">
+  curator?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  supportedBy?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   curatorialText?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   linkTitle?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   link?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   coverPublicId?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  bannerUrl?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  bannerPublicId?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  bannerType?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  bannerPositionX?: Prisma.FloatFilter<"Exhibition"> | number
+  bannerPositionY?: Prisma.FloatFilter<"Exhibition"> | number
   venue?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  soundBy?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  venueUrl?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   location?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   startDate?: Prisma.DateTimeNullableFilter<"Exhibition"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Exhibition"> | Date | string | null
+  photographer?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   isPublished?: Prisma.BoolFilter<"Exhibition"> | boolean
   sortOrder?: Prisma.IntFilter<"Exhibition"> | number
   createdAt?: Prisma.DateTimeFilter<"Exhibition"> | Date | string
@@ -315,15 +415,27 @@ export type ExhibitionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  exhibitionType?: Prisma.SortOrderInput | Prisma.SortOrder
+  mediums?: Prisma.SortOrder
+  curator?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   curatorialText?: Prisma.SortOrderInput | Prisma.SortOrder
   linkTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   link?: Prisma.SortOrderInput | Prisma.SortOrder
   coverUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   coverPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerType?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerPositionX?: Prisma.SortOrder
+  bannerPositionY?: Prisma.SortOrder
   venue?: Prisma.SortOrderInput | Prisma.SortOrder
+  soundBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  venueUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   startDate?: Prisma.SortOrderInput | Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  photographer?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -338,15 +450,27 @@ export type ExhibitionWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ExhibitionWhereInput[]
   NOT?: Prisma.ExhibitionWhereInput | Prisma.ExhibitionWhereInput[]
   name?: Prisma.StringFilter<"Exhibition"> | string
+  exhibitionType?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  mediums?: Prisma.StringNullableListFilter<"Exhibition">
+  curator?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  supportedBy?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   curatorialText?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   linkTitle?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   link?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   coverPublicId?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  bannerUrl?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  bannerPublicId?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  bannerType?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  bannerPositionX?: Prisma.FloatFilter<"Exhibition"> | number
+  bannerPositionY?: Prisma.FloatFilter<"Exhibition"> | number
   venue?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  soundBy?: Prisma.StringNullableFilter<"Exhibition"> | string | null
+  venueUrl?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   location?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   startDate?: Prisma.DateTimeNullableFilter<"Exhibition"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Exhibition"> | Date | string | null
+  photographer?: Prisma.StringNullableFilter<"Exhibition"> | string | null
   isPublished?: Prisma.BoolFilter<"Exhibition"> | boolean
   sortOrder?: Prisma.IntFilter<"Exhibition"> | number
   createdAt?: Prisma.DateTimeFilter<"Exhibition"> | Date | string
@@ -358,15 +482,27 @@ export type ExhibitionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  exhibitionType?: Prisma.SortOrderInput | Prisma.SortOrder
+  mediums?: Prisma.SortOrder
+  curator?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   curatorialText?: Prisma.SortOrderInput | Prisma.SortOrder
   linkTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   link?: Prisma.SortOrderInput | Prisma.SortOrder
   coverUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   coverPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerType?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerPositionX?: Prisma.SortOrder
+  bannerPositionY?: Prisma.SortOrder
   venue?: Prisma.SortOrderInput | Prisma.SortOrder
+  soundBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  venueUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   startDate?: Prisma.SortOrderInput | Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  photographer?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -385,15 +521,27 @@ export type ExhibitionScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"Exhibition"> | number
   name?: Prisma.StringWithAggregatesFilter<"Exhibition"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Exhibition"> | string
+  exhibitionType?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
+  mediums?: Prisma.StringNullableListFilter<"Exhibition">
+  curator?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
+  supportedBy?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
   curatorialText?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
   linkTitle?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
   link?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
   coverUrl?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
   coverPublicId?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
+  bannerUrl?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
+  bannerPublicId?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
+  bannerType?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
+  bannerPositionX?: Prisma.FloatWithAggregatesFilter<"Exhibition"> | number
+  bannerPositionY?: Prisma.FloatWithAggregatesFilter<"Exhibition"> | number
   venue?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
+  soundBy?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
+  venueUrl?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
   location?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
   startDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Exhibition"> | Date | string | null
   endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Exhibition"> | Date | string | null
+  photographer?: Prisma.StringNullableWithAggregatesFilter<"Exhibition"> | string | null
   isPublished?: Prisma.BoolWithAggregatesFilter<"Exhibition"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"Exhibition"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Exhibition"> | Date | string
@@ -403,15 +551,27 @@ export type ExhibitionScalarWhereWithAggregatesInput = {
 export type ExhibitionCreateInput = {
   name: string
   slug: string
+  exhibitionType?: string | null
+  mediums?: Prisma.ExhibitionCreatemediumsInput | string[]
+  curator?: string | null
+  supportedBy?: string | null
   curatorialText?: string | null
   linkTitle?: string | null
   link?: string | null
   coverUrl?: string | null
   coverPublicId?: string | null
+  bannerUrl?: string | null
+  bannerPublicId?: string | null
+  bannerType?: string | null
+  bannerPositionX?: number
+  bannerPositionY?: number
   venue?: string | null
+  soundBy?: string | null
+  venueUrl?: string | null
   location?: string | null
   startDate?: Date | string | null
   endDate?: Date | string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -423,15 +583,27 @@ export type ExhibitionUncheckedCreateInput = {
   id?: number
   name: string
   slug: string
+  exhibitionType?: string | null
+  mediums?: Prisma.ExhibitionCreatemediumsInput | string[]
+  curator?: string | null
+  supportedBy?: string | null
   curatorialText?: string | null
   linkTitle?: string | null
   link?: string | null
   coverUrl?: string | null
   coverPublicId?: string | null
+  bannerUrl?: string | null
+  bannerPublicId?: string | null
+  bannerType?: string | null
+  bannerPositionX?: number
+  bannerPositionY?: number
   venue?: string | null
+  soundBy?: string | null
+  venueUrl?: string | null
   location?: string | null
   startDate?: Date | string | null
   endDate?: Date | string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -442,15 +614,27 @@ export type ExhibitionUncheckedCreateInput = {
 export type ExhibitionUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  exhibitionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediums?: Prisma.ExhibitionUpdatemediumsInput | string[]
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   curatorialText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPositionX?: Prisma.FloatFieldUpdateOperationsInput | number
+  bannerPositionY?: Prisma.FloatFieldUpdateOperationsInput | number
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -462,15 +646,27 @@ export type ExhibitionUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  exhibitionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediums?: Prisma.ExhibitionUpdatemediumsInput | string[]
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   curatorialText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPositionX?: Prisma.FloatFieldUpdateOperationsInput | number
+  bannerPositionY?: Prisma.FloatFieldUpdateOperationsInput | number
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -482,15 +678,27 @@ export type ExhibitionCreateManyInput = {
   id?: number
   name: string
   slug: string
+  exhibitionType?: string | null
+  mediums?: Prisma.ExhibitionCreatemediumsInput | string[]
+  curator?: string | null
+  supportedBy?: string | null
   curatorialText?: string | null
   linkTitle?: string | null
   link?: string | null
   coverUrl?: string | null
   coverPublicId?: string | null
+  bannerUrl?: string | null
+  bannerPublicId?: string | null
+  bannerType?: string | null
+  bannerPositionX?: number
+  bannerPositionY?: number
   venue?: string | null
+  soundBy?: string | null
+  venueUrl?: string | null
   location?: string | null
   startDate?: Date | string | null
   endDate?: Date | string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -500,15 +708,27 @@ export type ExhibitionCreateManyInput = {
 export type ExhibitionUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  exhibitionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediums?: Prisma.ExhibitionUpdatemediumsInput | string[]
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   curatorialText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPositionX?: Prisma.FloatFieldUpdateOperationsInput | number
+  bannerPositionY?: Prisma.FloatFieldUpdateOperationsInput | number
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -519,15 +739,27 @@ export type ExhibitionUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  exhibitionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediums?: Prisma.ExhibitionUpdatemediumsInput | string[]
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   curatorialText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPositionX?: Prisma.FloatFieldUpdateOperationsInput | number
+  bannerPositionY?: Prisma.FloatFieldUpdateOperationsInput | number
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -538,15 +770,27 @@ export type ExhibitionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  exhibitionType?: Prisma.SortOrder
+  mediums?: Prisma.SortOrder
+  curator?: Prisma.SortOrder
+  supportedBy?: Prisma.SortOrder
   curatorialText?: Prisma.SortOrder
   linkTitle?: Prisma.SortOrder
   link?: Prisma.SortOrder
   coverUrl?: Prisma.SortOrder
   coverPublicId?: Prisma.SortOrder
+  bannerUrl?: Prisma.SortOrder
+  bannerPublicId?: Prisma.SortOrder
+  bannerType?: Prisma.SortOrder
+  bannerPositionX?: Prisma.SortOrder
+  bannerPositionY?: Prisma.SortOrder
   venue?: Prisma.SortOrder
+  soundBy?: Prisma.SortOrder
+  venueUrl?: Prisma.SortOrder
   location?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  photographer?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -555,6 +799,8 @@ export type ExhibitionCountOrderByAggregateInput = {
 
 export type ExhibitionAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  bannerPositionX?: Prisma.SortOrder
+  bannerPositionY?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -562,15 +808,26 @@ export type ExhibitionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  exhibitionType?: Prisma.SortOrder
+  curator?: Prisma.SortOrder
+  supportedBy?: Prisma.SortOrder
   curatorialText?: Prisma.SortOrder
   linkTitle?: Prisma.SortOrder
   link?: Prisma.SortOrder
   coverUrl?: Prisma.SortOrder
   coverPublicId?: Prisma.SortOrder
+  bannerUrl?: Prisma.SortOrder
+  bannerPublicId?: Prisma.SortOrder
+  bannerType?: Prisma.SortOrder
+  bannerPositionX?: Prisma.SortOrder
+  bannerPositionY?: Prisma.SortOrder
   venue?: Prisma.SortOrder
+  soundBy?: Prisma.SortOrder
+  venueUrl?: Prisma.SortOrder
   location?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  photographer?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -581,15 +838,26 @@ export type ExhibitionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  exhibitionType?: Prisma.SortOrder
+  curator?: Prisma.SortOrder
+  supportedBy?: Prisma.SortOrder
   curatorialText?: Prisma.SortOrder
   linkTitle?: Prisma.SortOrder
   link?: Prisma.SortOrder
   coverUrl?: Prisma.SortOrder
   coverPublicId?: Prisma.SortOrder
+  bannerUrl?: Prisma.SortOrder
+  bannerPublicId?: Prisma.SortOrder
+  bannerType?: Prisma.SortOrder
+  bannerPositionX?: Prisma.SortOrder
+  bannerPositionY?: Prisma.SortOrder
   venue?: Prisma.SortOrder
+  soundBy?: Prisma.SortOrder
+  venueUrl?: Prisma.SortOrder
   location?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  photographer?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -598,12 +866,31 @@ export type ExhibitionMinOrderByAggregateInput = {
 
 export type ExhibitionSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  bannerPositionX?: Prisma.SortOrder
+  bannerPositionY?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
 export type ExhibitionScalarRelationFilter = {
   is?: Prisma.ExhibitionWhereInput
   isNot?: Prisma.ExhibitionWhereInput
+}
+
+export type ExhibitionCreatemediumsInput = {
+  set: string[]
+}
+
+export type ExhibitionUpdatemediumsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type FloatFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type ExhibitionCreateNestedOneWithoutMediaInput = {
@@ -623,15 +910,27 @@ export type ExhibitionUpdateOneRequiredWithoutMediaNestedInput = {
 export type ExhibitionCreateWithoutMediaInput = {
   name: string
   slug: string
+  exhibitionType?: string | null
+  mediums?: Prisma.ExhibitionCreatemediumsInput | string[]
+  curator?: string | null
+  supportedBy?: string | null
   curatorialText?: string | null
   linkTitle?: string | null
   link?: string | null
   coverUrl?: string | null
   coverPublicId?: string | null
+  bannerUrl?: string | null
+  bannerPublicId?: string | null
+  bannerType?: string | null
+  bannerPositionX?: number
+  bannerPositionY?: number
   venue?: string | null
+  soundBy?: string | null
+  venueUrl?: string | null
   location?: string | null
   startDate?: Date | string | null
   endDate?: Date | string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -642,15 +941,27 @@ export type ExhibitionUncheckedCreateWithoutMediaInput = {
   id?: number
   name: string
   slug: string
+  exhibitionType?: string | null
+  mediums?: Prisma.ExhibitionCreatemediumsInput | string[]
+  curator?: string | null
+  supportedBy?: string | null
   curatorialText?: string | null
   linkTitle?: string | null
   link?: string | null
   coverUrl?: string | null
   coverPublicId?: string | null
+  bannerUrl?: string | null
+  bannerPublicId?: string | null
+  bannerType?: string | null
+  bannerPositionX?: number
+  bannerPositionY?: number
   venue?: string | null
+  soundBy?: string | null
+  venueUrl?: string | null
   location?: string | null
   startDate?: Date | string | null
   endDate?: Date | string | null
+  photographer?: string | null
   isPublished?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -676,15 +987,27 @@ export type ExhibitionUpdateToOneWithWhereWithoutMediaInput = {
 export type ExhibitionUpdateWithoutMediaInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  exhibitionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediums?: Prisma.ExhibitionUpdatemediumsInput | string[]
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   curatorialText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPositionX?: Prisma.FloatFieldUpdateOperationsInput | number
+  bannerPositionY?: Prisma.FloatFieldUpdateOperationsInput | number
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -695,15 +1018,27 @@ export type ExhibitionUncheckedUpdateWithoutMediaInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  exhibitionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediums?: Prisma.ExhibitionUpdatemediumsInput | string[]
+  curator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   curatorialText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerPositionX?: Prisma.FloatFieldUpdateOperationsInput | number
+  bannerPositionY?: Prisma.FloatFieldUpdateOperationsInput | number
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soundBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -745,15 +1080,27 @@ export type ExhibitionSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   id?: boolean
   name?: boolean
   slug?: boolean
+  exhibitionType?: boolean
+  mediums?: boolean
+  curator?: boolean
+  supportedBy?: boolean
   curatorialText?: boolean
   linkTitle?: boolean
   link?: boolean
   coverUrl?: boolean
   coverPublicId?: boolean
+  bannerUrl?: boolean
+  bannerPublicId?: boolean
+  bannerType?: boolean
+  bannerPositionX?: boolean
+  bannerPositionY?: boolean
   venue?: boolean
+  soundBy?: boolean
+  venueUrl?: boolean
   location?: boolean
   startDate?: boolean
   endDate?: boolean
+  photographer?: boolean
   isPublished?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -766,15 +1113,27 @@ export type ExhibitionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   id?: boolean
   name?: boolean
   slug?: boolean
+  exhibitionType?: boolean
+  mediums?: boolean
+  curator?: boolean
+  supportedBy?: boolean
   curatorialText?: boolean
   linkTitle?: boolean
   link?: boolean
   coverUrl?: boolean
   coverPublicId?: boolean
+  bannerUrl?: boolean
+  bannerPublicId?: boolean
+  bannerType?: boolean
+  bannerPositionX?: boolean
+  bannerPositionY?: boolean
   venue?: boolean
+  soundBy?: boolean
+  venueUrl?: boolean
   location?: boolean
   startDate?: boolean
   endDate?: boolean
+  photographer?: boolean
   isPublished?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -785,15 +1144,27 @@ export type ExhibitionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   id?: boolean
   name?: boolean
   slug?: boolean
+  exhibitionType?: boolean
+  mediums?: boolean
+  curator?: boolean
+  supportedBy?: boolean
   curatorialText?: boolean
   linkTitle?: boolean
   link?: boolean
   coverUrl?: boolean
   coverPublicId?: boolean
+  bannerUrl?: boolean
+  bannerPublicId?: boolean
+  bannerType?: boolean
+  bannerPositionX?: boolean
+  bannerPositionY?: boolean
   venue?: boolean
+  soundBy?: boolean
+  venueUrl?: boolean
   location?: boolean
   startDate?: boolean
   endDate?: boolean
+  photographer?: boolean
   isPublished?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -804,22 +1175,34 @@ export type ExhibitionSelectScalar = {
   id?: boolean
   name?: boolean
   slug?: boolean
+  exhibitionType?: boolean
+  mediums?: boolean
+  curator?: boolean
+  supportedBy?: boolean
   curatorialText?: boolean
   linkTitle?: boolean
   link?: boolean
   coverUrl?: boolean
   coverPublicId?: boolean
+  bannerUrl?: boolean
+  bannerPublicId?: boolean
+  bannerType?: boolean
+  bannerPositionX?: boolean
+  bannerPositionY?: boolean
   venue?: boolean
+  soundBy?: boolean
+  venueUrl?: boolean
   location?: boolean
   startDate?: boolean
   endDate?: boolean
+  photographer?: boolean
   isPublished?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ExhibitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "curatorialText" | "linkTitle" | "link" | "coverUrl" | "coverPublicId" | "venue" | "location" | "startDate" | "endDate" | "isPublished" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["exhibition"]>
+export type ExhibitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "exhibitionType" | "mediums" | "curator" | "supportedBy" | "curatorialText" | "linkTitle" | "link" | "coverUrl" | "coverPublicId" | "bannerUrl" | "bannerPublicId" | "bannerType" | "bannerPositionX" | "bannerPositionY" | "venue" | "soundBy" | "venueUrl" | "location" | "startDate" | "endDate" | "photographer" | "isPublished" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["exhibition"]>
 export type ExhibitionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   media?: boolean | Prisma.Exhibition$mediaArgs<ExtArgs>
   _count?: boolean | Prisma.ExhibitionCountOutputTypeDefaultArgs<ExtArgs>
@@ -836,15 +1219,27 @@ export type $ExhibitionPayload<ExtArgs extends runtime.Types.Extensions.Internal
     id: number
     name: string
     slug: string
+    exhibitionType: string | null
+    mediums: string[]
+    curator: string | null
+    supportedBy: string | null
     curatorialText: string | null
     linkTitle: string | null
     link: string | null
     coverUrl: string | null
     coverPublicId: string | null
+    bannerUrl: string | null
+    bannerPublicId: string | null
+    bannerType: string | null
+    bannerPositionX: number
+    bannerPositionY: number
     venue: string | null
+    soundBy: string | null
+    venueUrl: string | null
     location: string | null
     startDate: Date | null
     endDate: Date | null
+    photographer: string | null
     isPublished: boolean
     sortOrder: number
     createdAt: Date
@@ -1276,15 +1671,27 @@ export interface ExhibitionFieldRefs {
   readonly id: Prisma.FieldRef<"Exhibition", 'Int'>
   readonly name: Prisma.FieldRef<"Exhibition", 'String'>
   readonly slug: Prisma.FieldRef<"Exhibition", 'String'>
+  readonly exhibitionType: Prisma.FieldRef<"Exhibition", 'String'>
+  readonly mediums: Prisma.FieldRef<"Exhibition", 'String[]'>
+  readonly curator: Prisma.FieldRef<"Exhibition", 'String'>
+  readonly supportedBy: Prisma.FieldRef<"Exhibition", 'String'>
   readonly curatorialText: Prisma.FieldRef<"Exhibition", 'String'>
   readonly linkTitle: Prisma.FieldRef<"Exhibition", 'String'>
   readonly link: Prisma.FieldRef<"Exhibition", 'String'>
   readonly coverUrl: Prisma.FieldRef<"Exhibition", 'String'>
   readonly coverPublicId: Prisma.FieldRef<"Exhibition", 'String'>
+  readonly bannerUrl: Prisma.FieldRef<"Exhibition", 'String'>
+  readonly bannerPublicId: Prisma.FieldRef<"Exhibition", 'String'>
+  readonly bannerType: Prisma.FieldRef<"Exhibition", 'String'>
+  readonly bannerPositionX: Prisma.FieldRef<"Exhibition", 'Float'>
+  readonly bannerPositionY: Prisma.FieldRef<"Exhibition", 'Float'>
   readonly venue: Prisma.FieldRef<"Exhibition", 'String'>
+  readonly soundBy: Prisma.FieldRef<"Exhibition", 'String'>
+  readonly venueUrl: Prisma.FieldRef<"Exhibition", 'String'>
   readonly location: Prisma.FieldRef<"Exhibition", 'String'>
   readonly startDate: Prisma.FieldRef<"Exhibition", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"Exhibition", 'DateTime'>
+  readonly photographer: Prisma.FieldRef<"Exhibition", 'String'>
   readonly isPublished: Prisma.FieldRef<"Exhibition", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"Exhibition", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Exhibition", 'DateTime'>

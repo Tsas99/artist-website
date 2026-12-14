@@ -1,3 +1,4 @@
+
 import {
   IsArray,
   IsBoolean,
@@ -57,7 +58,7 @@ export class CreateWorkDto {
 
   @IsOptional()
   @IsString()
-  imagePublicId?: string;  
+  imagePublicId?: string;
 
   @IsOptional()
   @IsArray()
@@ -68,6 +69,21 @@ export class CreateWorkDto {
   @IsString()
   @MaxLength(300)
   eventName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  curator?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  organizer?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  supportedBy?: string;
 
   @IsOptional()
   @IsString()
@@ -95,6 +111,15 @@ export class CreateWorkDto {
   year?: string;
 
   @IsOptional()
+  @IsString()
+  photographer?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  soundBy?: string | null;
+
+  @IsOptional()
   @IsBoolean()
   isPublished?: boolean;
 
@@ -103,4 +128,6 @@ export class CreateWorkDto {
   @ValidateNested({ each: true })
   @Type(() => CreateWorkMediaInput)
   media?: CreateWorkMediaInput[];
+
+
 }

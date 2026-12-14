@@ -20,6 +20,8 @@ type Exhibition = {
     slug: string;
     venue: string | null;
     location: string | null;
+    curator: string | null;
+    supportedBy: string | null;
     startDate: string | null;
     endDate: string | null;
     curatorialText: string | null;
@@ -174,8 +176,8 @@ export default function AdminExhibitionViewPage() {
 
                             <span
                                 className={`rounded-full px-2.5 py-1 text-xs font-medium ${exhibition.isPublished
-                                        ? 'bg-green-50 text-green-700'
-                                        : 'bg-neutral-200 text-neutral-600'
+                                    ? 'bg-green-50 text-green-700'
+                                    : 'bg-neutral-200 text-neutral-600'
                                     }`}
                             >
                                 {exhibition.isPublished
@@ -240,6 +242,19 @@ export default function AdminExhibitionViewPage() {
                             <Meta
                                 label="Location"
                                 value={exhibition.location}
+                            />
+                        )}
+                        {exhibition.curator && (
+                            <Meta
+                                label="Curator"
+                                value={exhibition.curator}
+                            />
+                        )}
+
+                        {exhibition.supportedBy && (
+                            <Meta
+                                label="Supported by"
+                                value={exhibition.supportedBy}
                             />
                         )}
                     </div>

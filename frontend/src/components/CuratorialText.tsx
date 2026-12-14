@@ -10,6 +10,7 @@ type Props = {
 export default function CuratorialText({ text }: Props) {
     const [expanded, setExpanded] = useState(false);
     const [isOverflowing, setIsOverflowing] = useState(false);
+
     const textRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -37,12 +38,12 @@ export default function CuratorialText({ text }: Props) {
     }, [text]);
 
     return (
-        <div className="max-w-2xl">
+        <div className="w-full">
             <div
                 ref={textRef}
-                className="whitespace-pre-line text-justify text-sm leading-7 text-neutral-700 sm:text-base sm:leading-8"
+                className="whitespace-pre-line text-justify text-base leading-8 text-neutral-700 sm:text-lg sm:leading-9"
                 style={{
-                    maxHeight: expanded ? 'none' : '12rem',
+                    maxHeight: expanded ? 'none' : '6lh',
                     overflow: expanded ? 'visible' : 'hidden',
                 }}
             >
@@ -52,11 +53,14 @@ export default function CuratorialText({ text }: Props) {
             {isOverflowing && (
                 <button
                     type="button"
-                    onClick={() => setExpanded((previous) => !previous)}
+                    onClick={() =>
+                        setExpanded((previous) => !previous)
+                    }
                     aria-expanded={expanded}
-                    className="mt-5 inline-flex items-center gap-2 border-b border-neutral-300 pb-1 text-xs font-medium uppercase tracking-[0.1em] text-neutral-500 transition-colors duration-300 hover:border-neutral-950 hover:text-neutral-950"
+                    className="mt-6 inline-flex items-center gap-2 border-b border-neutral-300 pb-1 text-xs font-medium uppercase tracking-[0.1em] text-neutral-500 transition-colors duration-300 hover:border-neutral-950 hover:text-neutral-950"
                 >
                     {expanded ? 'Read Less' : 'Read More'}
+
                     <span aria-hidden="true">
                         {expanded ? '↑' : '↓'}
                     </span>

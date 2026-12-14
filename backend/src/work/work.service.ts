@@ -1,3 +1,4 @@
+
 import {
   ConflictException,
   Injectable,
@@ -21,14 +22,16 @@ export class WorkService {
     private readonly uploadService: UploadService,
   ) {}
 
+  // ==========================================
+  // CREATE WORK
+  // ==========================================
+
   async create(createWorkDto: CreateWorkDto) {
     const { media, ...workData } = createWorkDto;
 
     try {
       return await this.prisma.$transaction(
         async (tx) => {
-          // Add a new project to the end
-          // of the manually ordered list.
           const lastWork = await tx.work.findFirst({
             orderBy: {
               sortOrder: 'desc',
@@ -41,6 +44,7 @@ export class WorkService {
           const work = await tx.work.create({
             data: {
               ...workData,
+              soundBy: workData.soundBy?.trim() || null,
               sortOrder:
                 (lastWork?.sortOrder ?? -1) + 1,
             },
@@ -88,15 +92,15 @@ export class WorkService {
     }
   }
 
+  // ==========================================
+  // GET ALL WORKS
+  // ==========================================
+
   findAll() {
     return this.prisma.work.findMany({
       orderBy: [
-        {
-          sortOrder: 'asc',
-        },
-        {
-          createdAt: 'desc',
-        },
+        { sortOrder: 'asc' },
+        { createdAt: 'desc' },
       ],
       include: {
         media: {
@@ -106,12 +110,16 @@ export class WorkService {
         },
         links: {
           orderBy: {
-            sortOrder:'asc',
+            sortOrder: 'asc',
           },
         },
       },
     });
   }
+
+  // ==========================================
+  // GET WORK BY ID
+  // ==========================================
 
   async findOne(id: number) {
     const work =
@@ -126,10 +134,10 @@ export class WorkService {
             },
           },
           links: {
-          orderBy: {
-            sortOrder:'asc',
+            orderBy: {
+              sortOrder: 'asc',
+            },
           },
-        },
         },
       });
 
@@ -141,6 +149,10 @@ export class WorkService {
 
     return work;
   }
+
+  // ==========================================
+  // GET WORK BY SLUG
+  // ==========================================
 
   async findBySlug(slug: string) {
     const work =
@@ -155,10 +167,10 @@ export class WorkService {
             },
           },
           links: {
-          orderBy: {
-            sortOrder:'asc',
+            orderBy: {
+              sortOrder: 'asc',
+            },
           },
-        },
         },
       });
 
@@ -170,6 +182,10 @@ export class WorkService {
 
     return work;
   }
+
+  // ==========================================
+  // UPDATE WORK
+  // ==========================================
 
   async update(
     id: number,
@@ -185,7 +201,13 @@ export class WorkService {
         where: {
           id,
         },
-        data: workData,
+       data: {
+          ...workData,
+
+          ...(workData.soundBy !== undefined && {
+          soundBy: workData.soundBy?.trim() || null,
+          }),
+        },
         include: {
           media: {
             orderBy: {
@@ -193,10 +215,10 @@ export class WorkService {
             },
           },
           links: {
-          orderBy: {
-            sortOrder:'asc',
+            orderBy: {
+              sortOrder: 'asc',
+            },
           },
-        },
         },
       });
     } catch (error) {
@@ -220,6 +242,10 @@ export class WorkService {
       throw error;
     }
   }
+
+  // ==========================================
+  // REORDER WORKS
+  // ==========================================
 
   async reorder(ids: number[]) {
     const works =
@@ -256,6 +282,10 @@ export class WorkService {
     return this.findAll();
   }
 
+  // ==========================================
+  // REMOVE WORK
+  // ==========================================
+
   async remove(id: number) {
     const work =
       await this.prisma.work.findUnique({
@@ -273,21 +303,42 @@ export class WorkService {
       );
     }
 
+    // Collect unique Cloudinary assets.
+    // Use both resource type and publicId.
 
     const cloudinaryMedia = new Map<
       string,
-      'image' | 'video'
+      {
+        publicId: string;
+        type: 'image' | 'video';
+      }
     >();
 
-    // Cover image
-    if (work.imagePublicId) {
-      cloudinaryMedia.set(
-        work.imagePublicId,
-        'image',
-      );
+    function addMedia(
+      publicId: string | null | undefined,
+      type: 'image' | 'video',
+    ) {
+      if (!publicId) {
+        return;
+      }
+
+      const key = `${type}:${publicId}`;
+
+      cloudinaryMedia.set(key, {
+        publicId,
+        type,
+      });
     }
 
-    // Gallery images and videos
+    // Cover image.
+
+    addMedia(
+      work.imagePublicId,
+      'image',
+    );
+
+    // Gallery images and videos.
+
     for (const media of work.media) {
       if (
         media.type !== 'image' &&
@@ -296,42 +347,73 @@ export class WorkService {
         continue;
       }
 
-      cloudinaryMedia.set(
+      addMedia(
         media.publicId,
         media.type,
       );
     }
 
-    // Delete every unique Cloudinary asset.
-    for (const [
-      publicId,
-      type,
-    ] of cloudinaryMedia) {
-      await this.uploadService.deleteMedia(
-        publicId,
-        type,
+    // Delete database records first.
+    // Keep all database operations atomic.
+
+    const deletedWork =
+      await this.prisma.$transaction(
+        async (tx) => {
+          await tx.workMedia.deleteMany({
+            where: {
+              workId: id,
+            },
+          });
+
+          await tx.workLink.deleteMany({
+            where: {
+              workId: id,
+            },
+          });
+
+          return tx.work.delete({
+            where: {
+              id,
+            },
+          });
+        },
+      );
+
+    // Delete Cloudinary assets only if
+    // no database reference remains.
+
+    for (const media of cloudinaryMedia.values()) {
+      await this.uploadService.deleteMediaIfUnused(
+        media.publicId,
+        media.type,
       );
     }
 
-
-    return this.prisma.work.delete({
-      where: {
-        id,
-      },
-    });
+    return deletedWork;
   }
-  
+
+  // ==========================================
+  // ADD WORK LINK
+  // ==========================================
+
   async addLink(
     workId: number,
     dto: CreateWorkLinkDto,
   ) {
     await this.findOne(workId);
 
-    const lastLink = await this.prisma.workLink.findFirst({
-      where: { workId },
-      orderBy: { sortOrder: 'desc' },
-      select: { sortOrder: true },
-    });
+    const lastLink =
+      await this.prisma.workLink.findFirst({
+        where: {
+          workId,
+        },
+        orderBy: {
+          sortOrder: 'desc',
+        },
+        select: {
+          sortOrder: true,
+        },
+      });
 
     return this.prisma.workLink.create({
       data: {
@@ -345,46 +427,63 @@ export class WorkService {
     });
   }
 
+  // ==========================================
+  // UPDATE WORK LINK
+  // ==========================================
+
   async updateLink(
     workId: number,
     linkId: number,
     dto: UpdateWorkLinkDto,
   ) {
-    const link = await this.prisma.workLink.findFirst({
-      where: {
-        id: linkId,
-        workId,
-      },
-    });
+    const link =
+      await this.prisma.workLink.findFirst({
+        where: {
+          id: linkId,
+          workId,
+        },
+      });
 
     if (!link) {
-      throw new NotFoundException('Work link not found.');
+      throw new NotFoundException(
+        'Work link not found.',
+      );
     }
 
     return this.prisma.workLink.update({
-      where: { id: linkId },
+      where: {
+        id: linkId,
+      },
       data: dto,
     });
   }
+
+  // ==========================================
+  // REMOVE WORK LINK
+  // ==========================================
 
   async removeLink(
     workId: number,
     linkId: number,
   ) {
-    const link = await this.prisma.workLink.findFirst({
-      where: {
-        id: linkId,
-        workId,
-      },
-    });
+    const link =
+      await this.prisma.workLink.findFirst({
+        where: {
+          id: linkId,
+          workId,
+        },
+      });
 
     if (!link) {
-      throw new NotFoundException('Work link not found.');
+      throw new NotFoundException(
+        'Work link not found.',
+      );
     }
 
     return this.prisma.workLink.delete({
-      where: { id: linkId },
+      where: {
+        id: linkId,
+      },
     });
   }
-
 }

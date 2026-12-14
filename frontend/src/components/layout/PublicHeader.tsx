@@ -8,7 +8,7 @@ import { useState } from 'react';
 const navigation = [
     { name: 'HOME', href: '/' },
     { name: 'PROJECTS', href: '/works' },
-    { name: 'SOLO EXHIBITIONS', href: '/exhibitions' },
+    { name: 'EXHIBITIONS', href: '/exhibitions' },
     { name: 'COLLABORATIONS', href: '/projects' },
     { name: 'NEWS', href: '/news' },
     { name: 'ABOUT', href: '/about' },
@@ -18,47 +18,80 @@ const navigation = [
 
 export default function PublicHeader() {
     const pathname = usePathname();
-    const [menuOpen, setMenuOpen] = useState(false);
+
+    const [menuOpen, setMenuOpen] =
+        useState(false);
+
+    const isWorkDetail =
+        /^\/works\/[^/]+\/?$/.test(pathname);
+
+    const isExhibitionDetail =
+        /^\/exhibitions\/[^/]+\/?$/.test(pathname);
+
 
     function isActive(href: string) {
         if (href === '/') {
             return pathname === '/';
         }
 
-        return pathname.startsWith(href);
+        return (
+            pathname === href ||
+            pathname.startsWith(`${href}/`)
+        );
     }
-
     return (
-        <header className="font-public-nav relative z-50 bg-white">
+        <header
+            className={`font-public-nav z-50 w-full ${isWorkDetail
+                ? 'absolute inset-x-0 top-0 bg-transparent'
+                : isExhibitionDetail
+                    ? 'relative bg-white group-has-[[data-exhibition-banner]]/public-layout:absolute group-has-[[data-exhibition-banner]]/public-layout:inset-x-0 group-has-[[data-exhibition-banner]]/public-layout:top-0 group-has-[[data-exhibition-banner]]/public-layout:bg-transparent'
+                    : 'relative bg-white'
+                }`}
+        >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
                 <div className="flex h-20 items-center justify-between">
-
-                    {/* Artist name */}
-
                     <Link
                         href="/"
-                        className="text-[24px] font-bold tracking-[0.12em] text-neutral-950"
+                        className={`text-[24px] font-bold tracking-[0.12em] transition-colors ${isWorkDetail
+                            ? 'text-white'
+                            : isExhibitionDetail
+                                ? 'text-neutral-950 group-has-[[data-exhibition-banner]]/public-layout:text-white'
+                                : 'text-neutral-950'
+                            }`}
                         onClick={() => setMenuOpen(false)}
                     >
                         Tsagaantsooj.E
                     </Link>
-
-                    {/* Desktop navigation */}
-
                     <nav
                         className="hidden items-center gap-5 xl:flex 2xl:gap-8"
                         aria-label="Main navigation"
                     >
                         {navigation.map((item) => {
-                            const active = isActive(item.href);
+                            const active = isActive(
+                                item.href,
+                            );
 
                             return (
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    className={`text-[12px] font-medium tracking-[0.1em] transition ${active
-                                            ? 'text-neutral-500'
-                                            : 'text-neutral-950 hover:text-neutral-950'
+                                    aria-current={
+                                        active
+                                            ? 'page'
+                                            : undefined
+                                    }
+                                    className={`text-[12px] font-medium tracking-[0.1em] transition-colors ${isWorkDetail
+                                        ? active
+                                            ? 'text-white'
+                                            : 'text-white/90 hover:text-white'
+                                        : isExhibitionDetail
+                                            ? active
+                                                ? 'text-neutral-500 group-has-[[data-exhibition-banner]]/public-layout:text-white'
+                                                : 'text-neutral-950 hover:text-neutral-500 group-has-[[data-exhibition-banner]]/public-layout:text-white/90 group-has-[[data-exhibition-banner]]/public-layout:hover:text-white'
+                                            : active
+                                                ? 'text-neutral-500'
+                                                : 'text-neutral-950 hover:text-neutral-500'
                                         }`}
                                 >
                                     {item.name}
@@ -66,23 +99,31 @@ export default function PublicHeader() {
                             );
                         })}
                     </nav>
-
-                    {/* Mobile menu button */}
-
                     <button
                         type="button"
-                        className="flex h-10 w-10 items-center justify-center text-neutral-950 xl:hidden"
+                        className={`flex h-10 w-10 items-center justify-center xl:hidden ${isWorkDetail
+                            ? 'text-white'
+                            : isExhibitionDetail
+                                ? 'text-neutral-950 group-has-[[data-exhibition-banner]]/public-layout:text-white'
+                                : 'text-neutral-950'
+                            }`}
                         onClick={() =>
-                            setMenuOpen((current) => !current)
+                            setMenuOpen(
+                                (current) => !current,
+                            )
                         }
                         aria-expanded={menuOpen}
                         aria-controls="mobile-navigation"
                         aria-label={
-                            menuOpen ? 'Close menu' : 'Open menu'
+                            menuOpen
+                                ? 'Close menu'
+                                : 'Open menu'
                         }
                     >
                         {menuOpen ? (
-                            // Close icon
+
+                            /* CLOSE ICON */
+
                             <svg
                                 width="22"
                                 height="22"
@@ -97,8 +138,11 @@ export default function PublicHeader() {
                                     strokeLinecap="round"
                                 />
                             </svg>
+
                         ) : (
-                            // Burger icon
+
+                            /* BURGER ICON */
+
                             <svg
                                 width="24"
                                 height="20"
@@ -113,13 +157,13 @@ export default function PublicHeader() {
                                     strokeLinecap="round"
                                 />
                             </svg>
+
                         )}
                     </button>
 
                 </div>
-            </div>
 
-            {/* Mobile navigation */}
+            </div>
 
             {menuOpen && (
                 <nav
@@ -130,16 +174,25 @@ export default function PublicHeader() {
                     <div className="mx-auto flex max-w-7xl flex-col px-4 py-6">
 
                         {navigation.map((item) => {
-                            const active = isActive(item.href);
+                            const active = isActive(
+                                item.href,
+                            );
 
                             return (
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    onClick={() => setMenuOpen(false)}
+                                    onClick={() =>
+                                        setMenuOpen(false)
+                                    }
+                                    aria-current={
+                                        active
+                                            ? 'page'
+                                            : undefined
+                                    }
                                     className={`border-b border-neutral-100 py-4 text-sm tracking-[0.08em] transition last:border-b-0 ${active
-                                            ? 'text-neutral-950'
-                                            : 'text-neutral-500'
+                                        ? 'text-neutral-950'
+                                        : 'text-neutral-500'
                                         }`}
                                 >
                                     {item.name}
@@ -150,6 +203,7 @@ export default function PublicHeader() {
                     </div>
                 </nav>
             )}
+
         </header>
     );
 }

@@ -13,6 +13,7 @@ type About = {
     artistStatement: string;
     profileImageUrl: string | null;
     profileImagePublicId: string | null;
+    photographer: string | null;
 };
 
 async function getAbout(): Promise<About | null> {
@@ -46,14 +47,26 @@ export default async function AboutPage() {
     return (
         <main className="mx-auto max-w-7xl px-6 py-12 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
             <div className="grid gap-10 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-16 lg:gap-24">
+
+                {/* Profile Image and CV */}
                 <div>
                     {about?.profileImageUrl && (
-                        <img
-                            src={about.profileImageUrl}
-                            alt="Tsagaantsooj Erdenechimeg"
-                            className="h-auto w-full mt-10"
-                        />
+                        <figure className="mt-10">
+                            <img
+                                src={about.profileImageUrl}
+                                alt="Tsagaantsooj Erdenechimeg"
+                                className="h-auto w-full"
+                            />
+
+                            {about.photographer?.trim() && (
+                                <figcaption className="mt-2 text-right text-xs leading-5 text-neutral-500">
+                                    Photography by{' '}
+                                    {about.photographer.trim()}
+                                </figcaption>
+                            )}
+                        </figure>
                     )}
+
                     <div className="mt-10 border-t border-neutral-200 pt-6">
                         <Link
                             href="/cv"
@@ -62,13 +75,10 @@ export default async function AboutPage() {
                             VIEW CV →
                         </Link>
                     </div>
-
                 </div>
 
-
+                {/* Artist Statement */}
                 <div className="md:pt-1">
-
-
                     <div className="mt-10">
                         <h3 className="mb-5 text-xs font-medium uppercase tracking-[0.15em] text-neutral-500">
                             Artist Statement
@@ -84,9 +94,8 @@ export default async function AboutPage() {
                             </p>
                         )}
                     </div>
-
-
                 </div>
+
             </div>
         </main>
     );

@@ -14,6 +14,9 @@ export default function NewExhibitionPage() {
     const [slug, setSlug] = useState('');
     const [venue, setVenue] = useState('');
     const [location, setLocation] = useState('');
+    const [curator, setCurator] = useState('');
+    const [supportedBy, setSupportedBy] = useState('');
+    const [photographer, setPhotographer] = useState('');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
     const [curatorialText, setCuratorialText] =
@@ -74,6 +77,9 @@ export default function NewExhibitionPage() {
                         slug: slug.trim(),
                         venue: venue.trim() || undefined,
                         location: location.trim() || undefined,
+                        curator: curator.trim() || undefined,
+                        supportedBy: supportedBy.trim() || undefined,
+                        photographer: photographer.trim() || undefined,
                         startDate: startDate
                             ? `${startDate}T00:00:00.000Z`
                             : undefined,
@@ -266,6 +272,49 @@ export default function NewExhibitionPage() {
 
                             <div>
                                 <label
+                                    htmlFor="curator"
+                                    className={labelClass}
+                                >
+                                    Curator
+                                </label>
+
+                                <input
+                                    id="curator"
+                                    type="text"
+                                    value={curator}
+                                    onChange={(event) =>
+                                        setCurator(event.target.value)
+                                    }
+                                    className={inputClass}
+                                    placeholder="Curator name"
+                                    maxLength={300}
+                                />
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="supportedBy"
+                                    className={labelClass}
+                                >
+                                    Supported by
+                                </label>
+
+                                <input
+                                    id="supportedBy"
+                                    type="text"
+                                    value={supportedBy}
+                                    onChange={(event) =>
+                                        setSupportedBy(event.target.value)
+                                    }
+                                    className={inputClass}
+                                    placeholder="Supporting organizations or foundations"
+                                    maxLength={1000}
+                                />
+                            </div>
+
+
+                            <div>
+                                <label
                                     htmlFor="startDate"
                                     className={labelClass}
                                 >
@@ -300,6 +349,26 @@ export default function NewExhibitionPage() {
                                         setEndDate(event.target.value)
                                     }
                                     className={inputClass}
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    htmlFor="photographer"
+                                    className={labelClass}
+                                >
+                                    Photographer
+                                </label>
+
+                                <input
+                                    id="photographer"
+                                    type="text"
+                                    value={photographer}
+                                    onChange={(event) =>
+                                        setPhotographer(event.target.value)
+                                    }
+                                    className={inputClass}
+                                    placeholder="Photographer name"
+                                    maxLength={300}
                                 />
                             </div>
 

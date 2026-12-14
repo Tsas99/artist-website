@@ -22,17 +22,19 @@ export class ProjectService {
   ) {}
 
   private readonly projectInclude = {
-    media: {
-      orderBy: {
-        sortOrder: 'asc' as const,
-      },
-    },
-    links: {
-      orderBy: {
-        sortOrder: 'asc' as const,
-      },
-    },
-  };
+  media: {
+    orderBy: [
+      { sortOrder: 'asc' as const },
+      { id: 'asc' as const },
+    ],
+  },
+  links: {
+    orderBy: [
+      { sortOrder: 'asc' as const },
+      { id: 'asc' as const },
+    ],
+  },
+};
 
 
 

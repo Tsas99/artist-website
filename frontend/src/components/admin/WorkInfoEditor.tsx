@@ -13,6 +13,11 @@ export type Work = {
     imageUrls: string[];
     mediums: string[];
     eventName: string | null;
+    curator: string | null;
+    organizer: string | null;
+    supportedBy: string | null;
+    photographer: string | null;
+    soundBy?: string | null;
     theme: string | null;
     place: string | null;
     material: string | null;
@@ -26,6 +31,11 @@ type EditableField =
     | 'slug'
     | 'mediums'
     | 'eventName'
+    | 'curator'
+    | 'organizer'
+    | 'supportedBy'
+    | 'photographer'
+    | 'soundBy'
     | 'theme'
     | 'place'
     | 'material'
@@ -60,6 +70,11 @@ export default function WorkInfoEditor({
             { field: 'mediums', label: 'Medium' },
             { field: 'year', label: 'Date' },
             { field: 'eventName', label: 'Event name' },
+            { field: 'curator', label: 'Curator' },
+            { field: 'organizer', label: 'Organizer' },
+            { field: 'supportedBy', label: 'Supported by' },
+            { field: 'photographer', label: 'Photographer' },
+            { field: 'soundBy', label: 'Sound by' },
             { field: 'theme', label: 'Theme' },
             { field: 'place', label: 'Place' },
             { field: 'material', label: 'Material' },
@@ -191,6 +206,13 @@ export default function WorkInfoEditor({
                                                 placeholder={
                                                     field === 'year'
                                                         ? 'e.g. June 2026'
+                                                        : field === 'soundBy'
+                                                            ? 'Sound artist or composer name'
+                                                            : undefined
+                                                }
+                                                maxLength={
+                                                    field === 'soundBy'
+                                                        ? 300
                                                         : undefined
                                                 }
                                                 className="w-full rounded-xl border border-neutral-300 px-4 py-3 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10"

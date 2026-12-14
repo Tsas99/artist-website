@@ -29,6 +29,9 @@ type Work = {
     imageUrl: string | null;
     mediums: string[];
     eventName: string | null;
+    curator: string | null;
+    organizer: string | null;
+    supportedBy: string | null;
     theme: string | null;
     place: string | null;
     material: string | null;
@@ -226,6 +229,27 @@ export default function AdminWorkViewPage() {
                                 value={work.eventName}
                             />
                         )}
+                        {work.curator && (
+                            <Meta
+                                label="Curator"
+                                value={work.curator}
+                            />
+                        )}
+
+                        {work.organizer && (
+                            <Meta
+                                label="Organizer"
+                                value={work.organizer}
+                            />
+                        )}
+
+                        {work.supportedBy && (
+                            <Meta
+                                label="Supported by"
+                                value={work.supportedBy}
+                            />
+                        )}
+
 
                         {work.theme && (
                             <Meta

@@ -96,7 +96,7 @@ export default async function ProjectDetailPage({
 
     return (
         <main className="min-h-screen bg-white">
-            <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+            <div className="mx-auto  max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
 
                 <h1 className="font-display text-4xl font-medium tracking-tight text-neutral-950 sm:text-4xl lg:text-5xl">
                     {project.title}
@@ -192,7 +192,7 @@ export default async function ProjectDetailPage({
 
                     <section>
                         {project.description && (
-                            <div className="max-w-3xl">
+                            <div className="w-full">
                                 <p className="whitespace-pre-line text-justify text-base leading-8 text-neutral-700 sm:text-lg">
                                     {project.description}
                                 </p>

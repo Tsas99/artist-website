@@ -228,7 +228,12 @@ export default function PressViewer({
                         className="inline-flex items-center gap-1 text-sm leading-6 text-neutral-500 transition-colors duration-200 hover:text-neutral-950"
                     >
                         {linkTitle?.trim() || 'Read more'}
-                        <span aria-hidden="true">↗</span>
+                        <span
+                            aria-hidden="true"
+                            className="shrink-0 text-xs"
+                        >
+                            🔗
+                        </span>
                     </a>
                 )}
             </div>

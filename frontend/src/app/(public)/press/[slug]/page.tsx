@@ -80,6 +80,11 @@ export default async function PressDetailPage(
             </main>
         );
     }
+    const sortedMedia = [...(press.media ?? [])].sort(
+        (a, b) =>
+            a.sortOrder - b.sortOrder ||
+            a.id - b.id,
+    );
 
     return (
         <main className="mx-auto max-w-7xl px-6 pb-20 pt-8 sm:px-8 sm:pt-10">
@@ -89,8 +94,9 @@ export default async function PressDetailPage(
                 linkTitle={press.linkTitle}
                 link={press.link}
                 coverUrl={press.coverUrl}
-                media={press.media ?? []}
+                media={sortedMedia}
             />
         </main>
     );
+
 }

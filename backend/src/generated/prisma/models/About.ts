@@ -39,6 +39,7 @@ export type AboutMinAggregateOutputType = {
   artistStatement: string | null
   profileImageUrl: string | null
   profileImagePublicId: string | null
+  photographer: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +49,7 @@ export type AboutMaxAggregateOutputType = {
   artistStatement: string | null
   profileImageUrl: string | null
   profileImagePublicId: string | null
+  photographer: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -57,6 +59,7 @@ export type AboutCountAggregateOutputType = {
   artistStatement: number
   profileImageUrl: number
   profileImagePublicId: number
+  photographer: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -76,6 +79,7 @@ export type AboutMinAggregateInputType = {
   artistStatement?: true
   profileImageUrl?: true
   profileImagePublicId?: true
+  photographer?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -85,6 +89,7 @@ export type AboutMaxAggregateInputType = {
   artistStatement?: true
   profileImageUrl?: true
   profileImagePublicId?: true
+  photographer?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -94,6 +99,7 @@ export type AboutCountAggregateInputType = {
   artistStatement?: true
   profileImageUrl?: true
   profileImagePublicId?: true
+  photographer?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -190,6 +196,7 @@ export type AboutGroupByOutputType = {
   artistStatement: string
   profileImageUrl: string | null
   profileImagePublicId: string | null
+  photographer: string | null
   createdAt: Date
   updatedAt: Date
   _count: AboutCountAggregateOutputType | null
@@ -222,6 +229,7 @@ export type AboutWhereInput = {
   artistStatement?: Prisma.StringFilter<"About"> | string
   profileImageUrl?: Prisma.StringNullableFilter<"About"> | string | null
   profileImagePublicId?: Prisma.StringNullableFilter<"About"> | string | null
+  photographer?: Prisma.StringNullableFilter<"About"> | string | null
   createdAt?: Prisma.DateTimeFilter<"About"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"About"> | Date | string
 }
@@ -231,6 +239,7 @@ export type AboutOrderByWithRelationInput = {
   artistStatement?: Prisma.SortOrder
   profileImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   profileImagePublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  photographer?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -243,6 +252,7 @@ export type AboutWhereUniqueInput = Prisma.AtLeast<{
   artistStatement?: Prisma.StringFilter<"About"> | string
   profileImageUrl?: Prisma.StringNullableFilter<"About"> | string | null
   profileImagePublicId?: Prisma.StringNullableFilter<"About"> | string | null
+  photographer?: Prisma.StringNullableFilter<"About"> | string | null
   createdAt?: Prisma.DateTimeFilter<"About"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"About"> | Date | string
 }, "id">
@@ -252,6 +262,7 @@ export type AboutOrderByWithAggregationInput = {
   artistStatement?: Prisma.SortOrder
   profileImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   profileImagePublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  photographer?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AboutCountOrderByAggregateInput
@@ -269,6 +280,7 @@ export type AboutScalarWhereWithAggregatesInput = {
   artistStatement?: Prisma.StringWithAggregatesFilter<"About"> | string
   profileImageUrl?: Prisma.StringNullableWithAggregatesFilter<"About"> | string | null
   profileImagePublicId?: Prisma.StringNullableWithAggregatesFilter<"About"> | string | null
+  photographer?: Prisma.StringNullableWithAggregatesFilter<"About"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"About"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"About"> | Date | string
 }
@@ -277,6 +289,7 @@ export type AboutCreateInput = {
   artistStatement: string
   profileImageUrl?: string | null
   profileImagePublicId?: string | null
+  photographer?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -286,6 +299,7 @@ export type AboutUncheckedCreateInput = {
   artistStatement: string
   profileImageUrl?: string | null
   profileImagePublicId?: string | null
+  photographer?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -294,6 +308,7 @@ export type AboutUpdateInput = {
   artistStatement?: Prisma.StringFieldUpdateOperationsInput | string
   profileImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -303,6 +318,7 @@ export type AboutUncheckedUpdateInput = {
   artistStatement?: Prisma.StringFieldUpdateOperationsInput | string
   profileImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -312,6 +328,7 @@ export type AboutCreateManyInput = {
   artistStatement: string
   profileImageUrl?: string | null
   profileImagePublicId?: string | null
+  photographer?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -320,6 +337,7 @@ export type AboutUpdateManyMutationInput = {
   artistStatement?: Prisma.StringFieldUpdateOperationsInput | string
   profileImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -329,6 +347,7 @@ export type AboutUncheckedUpdateManyInput = {
   artistStatement?: Prisma.StringFieldUpdateOperationsInput | string
   profileImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photographer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -338,6 +357,7 @@ export type AboutCountOrderByAggregateInput = {
   artistStatement?: Prisma.SortOrder
   profileImageUrl?: Prisma.SortOrder
   profileImagePublicId?: Prisma.SortOrder
+  photographer?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -351,6 +371,7 @@ export type AboutMaxOrderByAggregateInput = {
   artistStatement?: Prisma.SortOrder
   profileImageUrl?: Prisma.SortOrder
   profileImagePublicId?: Prisma.SortOrder
+  photographer?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -360,6 +381,7 @@ export type AboutMinOrderByAggregateInput = {
   artistStatement?: Prisma.SortOrder
   profileImageUrl?: Prisma.SortOrder
   profileImagePublicId?: Prisma.SortOrder
+  photographer?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -375,6 +397,7 @@ export type AboutSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   artistStatement?: boolean
   profileImageUrl?: boolean
   profileImagePublicId?: boolean
+  photographer?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["about"]>
@@ -384,6 +407,7 @@ export type AboutSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   artistStatement?: boolean
   profileImageUrl?: boolean
   profileImagePublicId?: boolean
+  photographer?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["about"]>
@@ -393,6 +417,7 @@ export type AboutSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   artistStatement?: boolean
   profileImageUrl?: boolean
   profileImagePublicId?: boolean
+  photographer?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["about"]>
@@ -402,11 +427,12 @@ export type AboutSelectScalar = {
   artistStatement?: boolean
   profileImageUrl?: boolean
   profileImagePublicId?: boolean
+  photographer?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AboutOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "artistStatement" | "profileImageUrl" | "profileImagePublicId" | "createdAt" | "updatedAt", ExtArgs["result"]["about"]>
+export type AboutOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "artistStatement" | "profileImageUrl" | "profileImagePublicId" | "photographer" | "createdAt" | "updatedAt", ExtArgs["result"]["about"]>
 
 export type $AboutPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "About"
@@ -416,6 +442,7 @@ export type $AboutPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     artistStatement: string
     profileImageUrl: string | null
     profileImagePublicId: string | null
+    photographer: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["about"]>
@@ -845,6 +872,7 @@ export interface AboutFieldRefs {
   readonly artistStatement: Prisma.FieldRef<"About", 'String'>
   readonly profileImageUrl: Prisma.FieldRef<"About", 'String'>
   readonly profileImagePublicId: Prisma.FieldRef<"About", 'String'>
+  readonly photographer: Prisma.FieldRef<"About", 'String'>
   readonly createdAt: Prisma.FieldRef<"About", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"About", 'DateTime'>
 }

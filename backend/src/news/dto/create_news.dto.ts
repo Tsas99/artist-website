@@ -51,9 +51,13 @@ export class CreateNewsDto {
   @IsString()
   posterPublicId?: string;
 
-  @IsOptional()
-  @IsUrl()
-  externalLink?: string;
+ @IsOptional()
+ @IsUrl({
+  protocols: ['http', 'https'],
+  require_protocol: true,
+ })
+ @MaxLength(2048)
+ externalLink?: string | null;
 
   @IsOptional()
   @IsBoolean()

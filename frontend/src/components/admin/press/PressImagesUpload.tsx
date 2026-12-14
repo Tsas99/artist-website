@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -7,7 +6,27 @@ import {
     useState,
 } from 'react';
 
+import {
+    DndContext,
+    closestCenter,
+    PointerSensor,
+    KeyboardSensor,
+    useSensor,
+    useSensors,
+    type DragEndEvent,
+} from '@dnd-kit/core';
+
+import {
+    SortableContext,
+    sortableKeyboardCoordinates,
+    rectSortingStrategy,
+    arrayMove,
+} from '@dnd-kit/sortable';
+
 import { directUpload } from '@/lib/direct-upload';
+
+import SortablePressImage from './SortablePressImage';
+
 import type { UploadedPressImage } from './types';
 
 type PressImagesUploadProps = {
@@ -24,6 +43,8 @@ type PressImagesUploadProps = {
     onUploadingChange: (
         uploading: boolean,
     ) => void;
+
+    disabled?: boolean;
 };
 
 export default function PressImagesUpload({
@@ -31,6 +52,7 @@ export default function PressImagesUpload({
     onChange,
     onUploaded,
     onUploadingChange,
+    disabled = false,
 }: PressImagesUploadProps) {
     const [uploading, setUploading] =
         useState(false);
@@ -39,6 +61,20 @@ export default function PressImagesUpload({
         useState('');
 
     const uploadingRef = useRef(false);
+
+    const isBusy = uploading || disabled;
+
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 8,
+            },
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter:
+                sortableKeyboardCoordinates,
+        }),
+    );
 
     async function uploadFile(
         file: File,
@@ -80,17 +116,20 @@ export default function PressImagesUpload({
 
         if (
             files.length === 0 ||
-            uploadingRef.current
+            uploadingRef.current ||
+            disabled
         ) {
             return;
         }
 
         uploadingRef.current = true;
+
         setUploading(true);
         onUploadingChange(true);
         setError('');
 
         const uploadedImages: UploadedPressImage[] = [];
+
         let uploadError = '';
 
         try {
@@ -99,8 +138,6 @@ export default function PressImagesUpload({
                     const uploaded =
                         await uploadFile(file);
 
-                    // Register each successful upload
-                    // for parent cleanup tracking.
                     onUploaded(uploaded);
 
                     uploadedImages.push(uploaded);
@@ -129,8 +166,6 @@ export default function PressImagesUpload({
                     ? err.message
                     : 'Image upload failed.';
         } finally {
-            // Keep successfully uploaded images,
-            // even if a later upload fails.
             if (uploadedImages.length > 0) {
                 onChange([
                     ...images,
@@ -145,6 +180,7 @@ export default function PressImagesUpload({
             }
 
             uploadingRef.current = false;
+
             setUploading(false);
             onUploadingChange(false);
         }
@@ -153,7 +189,10 @@ export default function PressImagesUpload({
     function removeImage(
         publicId: string,
     ) {
-        if (uploadingRef.current) {
+        if (
+            uploadingRef.current ||
+            disabled
+        ) {
             return;
         }
 
@@ -165,22 +204,64 @@ export default function PressImagesUpload({
         );
     }
 
+    function handleDragEnd(
+        event: DragEndEvent,
+    ) {
+        const { active, over } = event;
+
+        if (
+            isBusy ||
+            !over ||
+            active.id === over.id
+        ) {
+            return;
+        }
+
+        const oldIndex = images.findIndex(
+            (image) =>
+                image.publicId === active.id,
+        );
+
+        const newIndex = images.findIndex(
+            (image) =>
+                image.publicId === over.id,
+        );
+
+        if (
+            oldIndex === -1 ||
+            newIndex === -1
+        ) {
+            return;
+        }
+
+        onChange(
+            arrayMove(
+                images,
+                oldIndex,
+                newIndex,
+            ),
+        );
+    }
+
     return (
         <section>
             <div className="mb-3">
                 <h2 className="text-sm font-medium text-neutral-950">
-                    Images
+                    New Images
                 </h2>
 
                 <p className="mt-1 text-xs text-neutral-400">
-                    Catalogue pages,
-                    article images or other
-                    visual material.
+                    Catalogue pages, article images
+                    or other visual material.
+                </p>
+
+                <p className="mt-1 text-xs text-neutral-400">
+                    Drag images to change their order.
                 </p>
             </div>
 
             <label
-                className={`inline-flex cursor-pointer border border-neutral-300 px-4 py-2.5 text-sm text-neutral-700 transition hover:border-neutral-950 hover:text-neutral-950 ${uploading
+                className={`inline-flex cursor-pointer border border-neutral-300 px-4 py-2.5 text-sm text-neutral-700 transition hover:border-neutral-950 hover:text-neutral-950 ${isBusy
                         ? 'pointer-events-none opacity-40'
                         : ''
                     }`}
@@ -193,49 +274,54 @@ export default function PressImagesUpload({
                     type="file"
                     multiple
                     accept="image/jpeg,image/png,image/webp"
-                    disabled={uploading}
+                    disabled={isBusy}
                     onChange={handleUpload}
                     className="hidden"
                 />
             </label>
 
             {error && (
-                <p className="mt-3 text-sm text-red-600">
+                <p
+                    role="alert"
+                    className="mt-3 text-sm text-red-600"
+                >
                     {error}
                 </p>
             )}
 
             {images.length > 0 && (
-                <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                    {images.map((image, index) => (
-                        <div key={image.publicId}>
-                            <img
-                                src={image.url}
-                                alt=""
-                                className="h-auto w-full"
-                            />
-
-                            <div className="mt-2 flex items-center justify-between gap-3">
-                                <span className="text-xs text-neutral-400">
-                                    {index + 1}
-                                </span>
-
-                                <button
-                                    type="button"
-                                    disabled={uploading}
-                                    onClick={() =>
-                                        removeImage(
-                                            image.publicId,
-                                        )
-                                    }
-                                    className="text-xs text-red-600 transition hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-40"
-                                >
-                                    Remove
-                                </button>
-                            </div>
+                <DndContext
+                    id="press-new-images"
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleDragEnd}
+                >
+                    <SortableContext
+                        items={images.map(
+                            (image) => image.publicId,
+                        )}
+                        strategy={rectSortingStrategy}
+                    >
+                        <div className="mt-5 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                            {images.map(
+                                (image, index) => (
+                                    <SortablePressImage
+                                        key={image.publicId}
+                                        id={image.publicId}
+                                        url={image.url}
+                                        index={index}
+                                        disabled={isBusy}
+                                        onRemove={() =>
+                                            removeImage(
+                                                image.publicId,
+                                            )
+                                        }
+                                    />
+                                ),
+                            )}
                         </div>
-                    ))}
-                </div>
+                    </SortableContext>
+                </DndContext>
             )}
         </section>
     );

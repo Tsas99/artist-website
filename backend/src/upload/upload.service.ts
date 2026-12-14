@@ -451,27 +451,240 @@ async confirmUploadedMedia(
   return uploaded;
 }
 
-
-  async deleteMedia(
-    publicId: string,
-    type: 'image' | 'video',
+async deleteMediaIfUnused(
+  publicId: string,
+  type: 'image' | 'video',
+) {
+  if (
+    !publicId ||
+    !publicId.startsWith('artist-website/') ||
+    (type !== 'image' && type !== 'video')
   ) {
-    try {
-      return await cloudinary.uploader.destroy(
-        publicId,
+    return;
+  }
+
+  // Physical deletion is disabled by default.
+  if (
+    process.env.CLOUDINARY_DELETE_ENABLED !== 'true'
+  ) {
+    console.log(
+      '[MEDIA CLEANUP DISABLED]',
+      { publicId, type },
+    );
+
+    return;
+  }
+
+  try {
+    // ==========================================
+    // 1. CHECK DATABASE REFERENCES
+    // ==========================================
+
+    const counts = await Promise.all([
+      this.prisma.exhibition.count({
+        where: {
+          OR: [
+            { coverPublicId: publicId },
+            { bannerPublicId: publicId },
+          ],
+        },
+      }),
+
+      this.prisma.exhibitionMedia.count({
+        where: { publicId },
+      }),
+
+      this.prisma.work.count({
+        where: { imagePublicId: publicId },
+      }),
+
+      this.prisma.workMedia.count({
+        where: { publicId },
+      }),
+
+      this.prisma.about.count({
+        where: { profileImagePublicId: publicId },
+      }),
+
+      this.prisma.press.count({
+        where: { coverPublicId: publicId },
+      }),
+
+      this.prisma.pressMedia.count({
+        where: { publicId },
+      }),
+
+      this.prisma.homeMedia.count({
+        where: { publicId },
+      }),
+
+      this.prisma.news.count({
+        where: { posterPublicId: publicId },
+      }),
+    ]);
+
+    if (counts.some((count) => count > 0)) {
+      return;
+    }
+
+    // ==========================================
+    // 2. PROTECT SIGNED UPLOAD INTENTS
+    // ==========================================
+
+    const uploadIntent =
+      await this.prisma.mediaUploadIntent.findUnique({
+        where: { publicId },
+        select: {
+          expiresAt: true,
+          usedAt: true,
+        },
+      });
+
+    const now = Date.now();
+
+    const UPLOAD_GRACE_PERIOD =
+      24 * 60 * 60 * 1000;
+
+    if (uploadIntent) {
+      const protectUntil = Math.max(
+        uploadIntent.expiresAt.getTime(),
+        uploadIntent.usedAt?.getTime() ?? 0,
+      ) + UPLOAD_GRACE_PERIOD;
+
+      if (protectUntil > now) {
+        return;
+      }
+    }
+
+    // ==========================================
+    // 3. PROTECT LEGACY WORK IMAGE URLS
+    // ==========================================
+
+    const legacyWorks =
+      await this.prisma.work.findMany({
+        select: {
+          imageUrl: true,
+          imageUrls: true,
+        },
+      });
+
+    const isLegacyReference =
+      legacyWorks.some((work) => {
+        const urls = [
+          work.imageUrl,
+          ...work.imageUrls,
+        ];
+
+        return urls.some((url) => {
+          if (!url) {
+            return false;
+          }
+
+          try {
+            const pathname = decodeURIComponent(
+              new URL(url).pathname,
+            );
+
+            return pathname.includes(
+              `/${publicId}`,
+            );
+          } catch {
+            // Preserve potentially referenced
+            // assets when the URL is malformed.
+            return url.includes(publicId);
+          }
+        });
+      });
+
+    if (isLegacyReference) {
+      return;
+    }
+
+    // ==========================================
+    // 4. DELETE UNUSED CLOUDINARY ASSET
+    // ==========================================
+
+    const result = await this.deleteMedia(
+      publicId,
+      type,
+    );
+
+    if (
+      result?.result !== 'ok' &&
+      result?.result !== 'not found'
+    ) {
+      console.error(
+        'Cloudinary cleanup returned an unexpected result:',
         {
-          resource_type: type,
+          publicId,
+          type,
+          result,
         },
       );
-    } catch (error) {
-      console.error(
-        'Cloudinary delete error:',
-        error,
-      );
-
-      throw new InternalServerErrorException(
-        'Media deletion failed.',
-      );
     }
+  } catch (error) {
+    console.error(
+      'Media cleanup failed. Run media audit:',
+      {
+        publicId,
+        type,
+        error,
+      },
+    );
   }
+}
+
+
+
+async deleteMedia(
+  publicId: string,
+  type: 'image' | 'video',
+) {
+  // Never physically delete media
+  // unless explicitly enabled.
+
+  if (
+    process.env.CLOUDINARY_DELETE_ENABLED !== 'true'
+  ) {
+    console.log(
+      '[CLOUDINARY DELETE SKIPPED]',
+      { publicId, type },
+    );
+
+    return {
+      result: 'skipped',
+    };
+  }
+
+  if (
+    !publicId ||
+    !publicId.startsWith('artist-website/') ||
+    (type !== 'image' && type !== 'video')
+  ) {
+    throw new BadRequestException(
+      'Invalid media deletion request.',
+    );
+  }
+
+  try {
+    return await cloudinary.uploader.destroy(
+      publicId,
+      {
+        resource_type: type,
+        type: 'upload',
+        invalidate: true,
+      },
+    );
+  } catch (error) {
+    console.error(
+      'Cloudinary delete error:',
+      error,
+    );
+
+    throw new InternalServerErrorException(
+      'Media deletion failed.',
+    );
+  }
+}
+
 }

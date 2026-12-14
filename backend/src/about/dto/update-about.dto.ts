@@ -3,6 +3,7 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  MaxLength,
 } from 'class-validator';
 
 export class UpdateAboutDto {
@@ -20,4 +21,9 @@ export class UpdateAboutDto {
   @IsOptional()
   @IsString()
   profileImagePublicId?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  photographer?: string | null;
 }

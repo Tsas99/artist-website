@@ -39,6 +39,8 @@ async function main() {
       pressMedia,
       homeMedia,
       news,
+       exhibitions,
+  exhibitionMedia,
     ] = await Promise.all([
       prisma.work.findMany({
         select: {
@@ -82,6 +84,17 @@ async function main() {
           posterPublicId: true,
         },
       }),
+      prisma.exhibition.findMany({
+        select:{
+          coverPublicId: true,
+          bannerPublicId:true,
+        },
+      }),
+      prisma.exhibitionMedia.findMany({
+        select: {
+          publicId: true,
+        },
+      }),
     ]);
 
     const usedPublicIds = new Set<string>();
@@ -122,14 +135,14 @@ async function main() {
       addPublicId(item.posterPublicId);
     });
 
-    // -----------------------------------------
-    // 2. Legacy Work.imageUrls protection.
-    //
-    // These contain URLs rather than publicIds.
-    // We keep them separately so we do NOT
-    // accidentally classify those assets as
-    // safe-to-delete orphans.
-    // -----------------------------------------
+    exhibitions.forEach((item) => {
+      addPublicId(item.coverPublicId);
+      addPublicId(item.bannerPublicId);
+    });
+
+    exhibitionMedia.forEach((item) => {
+      addPublicId(item.publicId);
+    })
 
     const legacyImageUrls = new Set<string>();
 

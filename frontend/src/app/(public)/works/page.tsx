@@ -30,18 +30,28 @@ export default async function WorksPage() {
 
   return (
     <main className="min-h-screen bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto max-w-[1680px] px-4 pb-16 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+
         {works.length === 0 ? (
-          <p className="text-sm text-neutral-500">
+          <p className="py-12 text-sm text-neutral-500">
             No published works yet.
           </p>
         ) : (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {works.map((work) => (
-              <WorkCard key={work.id} work={work} />
+          <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-0 lg:grid-cols-3">
+            {works.map((work, index) => (
+              <div
+                key={work.id}
+                className="work-card-enter"
+                style={{
+                  animationDelay: `${1000 + index * 150}ms`,
+                }}
+              >
+                <WorkCard work={work} />
+              </div>
             ))}
           </div>
         )}
+
       </div>
     </main>
   );

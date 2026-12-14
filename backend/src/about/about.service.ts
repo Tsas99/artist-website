@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateAboutDto } from './dto/update-about.dto';
 
@@ -19,21 +20,44 @@ export class AboutService {
   async update(updateAboutDto: UpdateAboutDto) {
     const about = await this.findOne();
 
+    const { photographer, ...aboutData } =
+      updateAboutDto;
+
+    // CREATE ABOUT
     if (!about) {
       return this.prisma.about.create({
         data: {
-          artistStatement: updateAboutDto.artistStatement ?? '',
-          profileImageUrl: updateAboutDto.profileImageUrl ?? null,
-          profileImagePublicId: updateAboutDto.profileImagePublicId ?? null,
+          artistStatement:
+            aboutData.artistStatement ?? '',
+
+          profileImageUrl:
+            aboutData.profileImageUrl ?? null,
+
+          profileImagePublicId:
+            aboutData.profileImagePublicId ?? null,
+
+          photographer:
+            photographer?.trim() || null,
         },
       });
     }
 
+    // UPDATE ABOUT
     return this.prisma.about.update({
       where: {
         id: about.id,
       },
-      data: updateAboutDto,
+
+      data: {
+        ...aboutData,
+
+        ...(photographer !== undefined
+          ? {
+              photographer:
+                photographer?.trim() || null,
+            }
+          : {}),
+      },
     });
   }
 }
