@@ -147,14 +147,14 @@ export default function AdminWorkViewPage() {
                         </div>
 
                         <p className="mt-2 text-sm text-neutral-500">
-                            /works/{work.slug}
+                            /projects/{work.slug}
                         </p>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
                         {work.isPublished && (
                             <Link
-                                href={`/works/${work.slug}`}
+                                href={`/projects/${work.slug}`}
                                 target="_blank"
                                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100"
                             >

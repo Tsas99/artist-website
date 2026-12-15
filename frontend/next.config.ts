@@ -1,4 +1,3 @@
-
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
@@ -9,6 +8,21 @@ const nextConfig: NextConfig = {
         hostname: 'res.cloudinary.com',
       },
     ],
+  },
+
+  async redirects() {
+    return [
+      {
+        source: '/works',
+        destination: '/projects',
+        permanent: true,
+      },
+      {
+        source: '/works/:slug',
+        destination: '/projects/:slug',
+        permanent: true,
+      },
+    ];
   },
 
   async headers() {

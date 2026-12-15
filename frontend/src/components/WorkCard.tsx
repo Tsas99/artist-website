@@ -18,7 +18,7 @@ export default function WorkCard({ work }: { work: Work }) {
     return (
         <article className="group w-full overflow-hidden">
             <Link
-                href={`/works/${work.slug}`}
+                href={`/projects/${work.slug}`}
                 className="relative block w-full overflow-hidden"
                 onClick={(event) => {
                     if (
@@ -50,8 +50,8 @@ export default function WorkCard({ work }: { work: Work }) {
 
                     <div
                         className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent transition-opacity duration-500 ${active
-                                ? 'opacity-100'
-                                : 'opacity-0'
+                            ? 'opacity-100'
+                            : 'opacity-0'
                             } group-hover:opacity-100 group-focus-within:opacity-100`}
                     />
 
@@ -60,8 +60,8 @@ export default function WorkCard({ work }: { work: Work }) {
                     <div className="pointer-events-none absolute inset-0 flex items-end p-5 sm:p-6 lg:p-8">
                         <div
                             className={`transition-all duration-500 ease-out ${active
-                                    ? 'translate-y-0 opacity-100'
-                                    : 'translate-y-3 opacity-0'
+                                ? 'translate-y-0 opacity-100'
+                                : 'translate-y-3 opacity-0'
                                 } group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}
                         >
                             <h2 className="font-display text-xl font-medium leading-tight text-white lg:text-2xl">

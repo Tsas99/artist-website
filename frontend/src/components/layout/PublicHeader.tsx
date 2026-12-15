@@ -7,9 +7,9 @@ import { useState } from 'react';
 
 const navigation = [
     { name: 'HOME', href: '/' },
-    { name: 'PROJECTS', href: '/works' },
+    { name: 'PROJECTS', href: '/projects' },
     { name: 'EXHIBITIONS', href: '/exhibitions' },
-    { name: 'COLLABORATIONS', href: '/projects' },
+    { name: 'COLLABORATIONS', href: '/collaborations' },
     { name: 'NEWS', href: '/news' },
     { name: 'ABOUT', href: '/about' },
     { name: 'PRESS', href: '/press' },
@@ -23,7 +23,7 @@ export default function PublicHeader() {
         useState(false);
 
     const isWorkDetail =
-        /^\/works\/[^/]+\/?$/.test(pathname);
+        /^\/projects\/[^/]+\/?$/.test(pathname);
 
     const isExhibitionDetail =
         /^\/exhibitions\/[^/]+\/?$/.test(pathname);

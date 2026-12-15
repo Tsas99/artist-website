@@ -19,7 +19,7 @@ export default function ProjectCard({
 }: Props) {
     return (
         <Link
-            href={`/projects/${project.slug}`}
+            href={`/collaborations/${project.slug}`}
             className="group block"
         >
             <div className="aspect-[4/3] overflow-hidden bg-neutral-100">

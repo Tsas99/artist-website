@@ -128,8 +128,8 @@ export default function AdminProjectViewPage() {
 
                             <span
                                 className={`rounded-full px-2.5 py-1 text-xs font-medium ${project.isPublished
-                                        ? 'bg-green-50 text-green-700'
-                                        : 'bg-neutral-200 text-neutral-600'
+                                    ? 'bg-green-50 text-green-700'
+                                    : 'bg-neutral-200 text-neutral-600'
                                     }`}
                             >
                                 {project.isPublished
@@ -140,7 +140,7 @@ export default function AdminProjectViewPage() {
                         </div>
 
                         <p className="mt-2 break-all text-sm text-neutral-500">
-                            /projects/{project.slug}
+                            /collaborations/{project.slug}
                         </p>
                     </div>
 
@@ -148,7 +148,7 @@ export default function AdminProjectViewPage() {
 
                         {project.isPublished && (
                             <Link
-                                href={`/projects/${project.slug}`}
+                                href={`/collaborations/${project.slug}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100"

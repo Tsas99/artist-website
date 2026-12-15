@@ -156,7 +156,7 @@ export default function WorksOrderList({
                                 )}
 
                                 <span className="truncate">
-                                    /works/{work.slug}
+                                    /projects/{work.slug}
                                 </span>
                             </div>
                         </div>

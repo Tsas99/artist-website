@@ -167,7 +167,7 @@ export default function ProjectsOrderList({
                                 )}
 
                                 <span className="truncate">
-                                    /projects/{project.slug}
+                                    /collaborations/{project.slug}
                                 </span>
                             </div>
                         </div>

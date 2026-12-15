@@ -42,6 +42,7 @@ type Exhibition = {
     venue: string | null;
     venueUrl?: string | null;
     location: string | null;
+    curator?: string | null;
     supportedBy: string | null;
     startDate: string | null;
     endDate: string | null;
@@ -326,7 +327,8 @@ export default async function ExhibitionDetailPage({
                                             href={venueUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1.5 transition-colors hover:text-neutral-950"
+                                            className="inline-flex items-center gap-1.5 transition-colors hover:text-neutral-950
+                                            "
                                         >
                                             {exhibition.venue}
 
@@ -353,6 +355,21 @@ export default async function ExhibitionDetailPage({
 
                             {dateRange && (
                                 <p>{dateRange}</p>
+                            )}
+                            {/* CURATOR */}
+
+                            {exhibition.curator?.trim() && (
+                                <div className="flex items-baseline gap-2">
+
+                                    <p className="shrink-0 text-sm text-neutral-700">
+                                        Curator
+                                    </p>
+
+                                    <p className="min-w-0 whitespace-pre-line break-words text-sm text-neutral-700">
+                                        {exhibition.curator}
+                                    </p>
+
+                                </div>
                             )}
 
                             {/* SUPPORTED BY */}
@@ -395,18 +412,35 @@ export default async function ExhibitionDetailPage({
                                 href={externalUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className=" inline-flex items-center gap-3 border-b border-neutral-300 pb-1 text-sm text-neutral-600 transition-colors hover:border-neutral-950 hover:text-neutral-950"
+                                className="group inline-flex items-center gap-2 text-sm text-neutral-600 transition-colors hover:text-neutral-950"
                             >
-                                {exhibition.linkTitle?.trim() ||
-                                    'View Exhibition'}
+                                <span className="underline-offset-4 group-hover:underline">
+                                    {exhibition.linkTitle?.trim() ||
+                                        'View Exhibition'}
+                                </span>
 
                                 <span
                                     aria-hidden="true"
-                                    className="text-xs"
+                                    className="shrink-0 text-xs"
                                 >
                                     🔗
                                 </span>
                             </a>
+                        )}
+                        {/* PHOTOGRAPHER */}
+
+                        {exhibition.photographer && (
+                            <div className="mt-1">
+
+                                <p className="text-sm text-neutral-700">
+                                    Photography by{' '}
+
+                                    <span className="text-neutral-700">
+                                        {exhibition.photographer}
+                                    </span>
+                                </p>
+
+                            </div>
                         )}
 
                     </header>
@@ -444,21 +478,7 @@ export default async function ExhibitionDetailPage({
                     </section>
                 )}
 
-                {/* PHOTOGRAPHER */}
 
-                {exhibition.photographer && (
-                    <div className="mt-6">
-
-                        <p className="text-xs text-neutral-500">
-                            Photography by{' '}
-
-                            <span className="text-neutral-700">
-                                {exhibition.photographer}
-                            </span>
-                        </p>
-
-                    </div>
-                )}
 
                 {/* FOOTER NAVIGATION */}
 
