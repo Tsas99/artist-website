@@ -225,7 +225,7 @@ export default function PressViewer({
                         href={externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-sm leading-6 text-neutral-500 transition-colors duration-200 hover:text-neutral-950 "
+                        className="inline-flex items-center gap-1 text-sm leading-6 text-neutral-500 transition-colors duration-200 hover:text-neutral-950"
                     >
                         {linkTitle?.trim() || 'Read more'}
                         <span
